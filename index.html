@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posko Nataru UPP Kelas II Raja Ampat — Waisai & Pelabuhan 300</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #e2e8f0; }
+    .slide-wrapper {
+      width: 1120px; height: 630px; position: relative; overflow: hidden;
+      background: #fff; box-shadow: 0 12px 30px rgba(15,23,42,0.18);
+      margin: 0 auto 24px auto; border-radius: 8px;
+    }
+    .cover-bg { background: linear-gradient(135deg, #0284c7 0%, #7dd3fc 48%, #38bdf8 100%); }
+    .outline-txt { text-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+    .tbl-kapal { width: 100%; table-layout: fixed; border-collapse: collapse; }
+    .tbl-kapal th {
+      border: 1px solid #334155; padding: 4px 2px; font-size: 7.2px; line-height: 1.25;
+      background: #0284c7; color: #ffffff; font-weight: 800; text-align: center;
+      white-space: normal; word-break: break-word; vertical-align: middle;
+    }
+    .tbl-kapal tr.sub-hdr th { background: #0ea5e9; color: #0f172a; font-size: 6.8px; padding: 3.5px 2px; line-height: 1.25; }
+    .tbl-kapal td {
+      border: 1px solid #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      line-height: 1.3; vertical-align: middle;
+    }
+    .tbl-harian th, .tbl-harian td { border: 1px solid #cbd5e1; padding: 3px 6px; font-size: 10.5px; line-height: 1.25; vertical-align: middle; }
+    .tbl-pasut th, .tbl-pasut td { border: 1px solid #94a3b8; padding: 2px 3px; font-size: 7.3px; text-align: center; line-height: 1.25; vertical-align: middle; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- HEADER -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow border-b-4 border-amber-400">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-extrabold text-base md:text-lg">⚓ POSKO NATARU — KANTOR UPP KELAS II RAJA AMPAT</h1>
+        <p class="text-xs text-sky-300">Pelabuhan Waisai &amp; Pelabuhan 300 • LK3 DN/LN &amp; PDF BMKG</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="switchTab('upload')" id="btn-upload" class="px-3 py-2 rounded-lg text-xs font-bold bg-sky-600 text-white">1. Upload LK3 &amp; Data</button>
+        <button type="button" onclick="switchTab('editor')" id="btn-editor" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">2. BMKG, Bg &amp; Foto</button>
+        <button type="button" onclick="switchTab('preview')" id="btn-preview" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">3. Pratinjau Slide</button>
+        <button type="button" onclick="exportPDF()" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white">📄 Export PDF</button>
+        <button type="button" onclick="exportPPT()" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-900">📊 Export PPT</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-sky-400 text-sm font-semibold max-w-md"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: UPLOAD LK3 DN & LN ==================== -->
+    <section id="tab-upload" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold">Upload Dokumen LK3 2026/2027 (Inaportnet / SIMPADU)</h2>
+              <p class="text-xs text-slate-500">Unggah <strong>LK3 Dalam Negeri</strong> dan/atau <strong>LK3 Luar Negeri</strong>, lalu klik <strong>Simpan Data Tanggal Ini</strong>.</p>
+            </div>
+            <button type="button" onclick="downloadTemplate()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">
+              ⬇ Template LK3 (.xlsx)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Tanggal Laporan Posko (Filter Aktif)</label>
+              <select id="select-date" class="w-full border rounded-lg px-3 py-2 text-xs font-semibold bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Default jika Terminal Tolak kosong</label>
+              <select id="select-default-port" class="w-full border rounded-lg px-3 py-2 text-xs font-semibold bg-white">
+                <option value="WAISAI">WAISAI</option>
+                <option value="PELABUHAN 300">PELABUHAN 300</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="flex items-center gap-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-[11px] font-bold text-sky-900 cursor-pointer">
+              <input id="chk-filter-port" type="checkbox" checked class="w-4 h-4 accent-sky-600" onchange="onFilterChanged()" />
+              <span>Hanya <strong>WAISAI</strong> &amp; <strong>PELABUHAN 300</strong></span>
+            </label>
+            <label class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-[11px] font-bold text-indigo-900 cursor-pointer">
+              <input id="chk-filter-date" type="checkbox" checked class="w-4 h-4 accent-indigo-600" onchange="onFilterChanged()" />
+              <span>Sesuai <strong>Tanggal Laporan</strong></span>
+            </label>
+            <label class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] font-bold text-emerald-900 cursor-pointer">
+              <input id="chk-filter-pax" type="checkbox" checked class="w-4 h-4 accent-emerald-600" onchange="onFilterChanged()" />
+              <span>Hanya kapal ada <strong>Orang/Penumpang</strong></span>
+            </label>
+          </div>
+
+          <!-- 2 KOTAK UPLOAD: DALAM NEGERI & LUAR NEGERI -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label for="lk3-input-dn"
+              ondragover="handleDragOver(event, this)"
+              ondragleave="handleDragLeave(event, this)"
+              ondrop="handleDrop(event, this, 'DN')"
+              class="flex flex-col items-center justify-center border-2 border-dashed border-sky-400 bg-sky-50/50 hover:bg-sky-50 rounded-xl p-5 cursor-pointer text-center transition">
+              <div class="text-3xl mb-1">🛳️</div>
+              <p class="text-sm font-extrabold text-sky-900">LK3 DALAM NEGERI</p>
+              <p class="text-[11px] text-slate-600 mt-1">Klik atau seret file Excel <code>PKK.DN</code> (.xlsx / .xls / .csv)</p>
+              <span id="badge-dn-count" class="mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white border border-sky-200 text-sky-700">0 kapal (tanggal ini)</span>
+              <input id="lk3-input-dn" type="file" accept=".xlsx,.xls,.csv" multiple class="hidden" onchange="handleFileUpload(event, 'DN')" />
+            </label>
+
+            <label for="lk3-input-ln"
+              ondragover="handleDragOver(event, this)"
+              ondragleave="handleDragLeave(event, this)"
+              ondrop="handleDrop(event, this, 'LN')"
+              class="flex flex-col items-center justify-center border-2 border-dashed border-indigo-400 bg-indigo-50/50 hover:bg-indigo-50 rounded-xl p-5 cursor-pointer text-center transition">
+              <div class="text-3xl mb-1">🌍</div>
+              <p class="text-sm font-extrabold text-indigo-900">LK3 LUAR NEGERI</p>
+              <p class="text-[11px] text-slate-600 mt-1">Klik atau seret file Excel <code>PKK.LN</code> (.xlsx / .xls / .csv)</p>
+              <span id="badge-ln-count" class="mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white border border-indigo-200 text-indigo-700">0 kapal (tanggal ini)</span>
+              <input id="lk3-input-ln" type="file" accept=".xlsx,.xls,.csv" multiple class="hidden" onchange="handleFileUpload(event, 'LN')" />
+            </label>
+          </div>
+
+          <!-- BAR AKSI SIMPAN & RESET PER TANGGAL -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs">
+                <span class="font-bold text-slate-600">Status Tanggal Aktif:</span>
+                <span id="save-status-badge" class="ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">Belum Disimpan</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="saveCurrentDate()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition">
+                  💾 Simpan Data Tanggal Ini
+                </button>
+                <button type="button" onclick="resetCurrentDate()" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                  🗑 Reset Tanggal Ini
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">Tanggal yang Sudah Disimpan (klik untuk buka/lihat slide):</div>
+              <div id="saved-dates-pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div id="upload-status-box" class="hidden border-t pt-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="upload-status-text" class="font-extrabold text-sky-700"></span>
+              <button type="button" onclick="switchTab('preview')" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold hover:bg-sky-500">
+                👁 Buka Pratinjau Slide →
+              </button>
+            </div>
+            <details class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px]">
+              <summary class="font-bold text-amber-900 cursor-pointer">⚙ Sesuaikan Kolom Excel (Klik jika perlu ubah pemetaan kolom)</summary>
+              <div id="col-mapper-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2"></div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Ringkasan Status -->
+        <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase">Rekap Waisai &amp; Pel. 300</h3>
+            <span id="badge-date" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-[11px] font-bold text-slate-500">KAPAL TANGGAL INI</div>
+              <div id="kpi-kapal" class="text-xl font-black">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-[11px] font-bold text-slate-500">TOTAL CALL KUMULATIF</div>
+              <input id="inp-call-quick" type="number" min="0" class="w-20 text-center text-xl font-black text-sky-700 bg-transparent border-b border-sky-300 focus:outline-none" onchange="state.meta.totalCall=Number(this.value)||0; saveState();" />
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+              <div class="text-[11px] font-bold text-emerald-700">PNP TURUN (TGL INI)</div>
+              <div id="kpi-turun" class="text-xl font-black text-emerald-800">0</div>
+              <div class="text-[10px] text-emerald-600">Kumulatif: <span id="kpi-turun-cum">0</span></div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+              <div class="text-[11px] font-bold text-amber-700">PNP NAIK (TGL INI)</div>
+              <div id="kpi-naik" class="text-xl font-black text-amber-800">0</div>
+              <div class="text-[10px] text-amber-600">Kumulatif: <span id="kpi-naik-cum">0</span></div>
+            </div>
+          </div>
+
+          <div class="border rounded-xl p-3 bg-slate-50 space-y-1.5 text-xs">
+            <div class="font-extrabold text-slate-700">Kapal Tanggal Ini per Pelabuhan:</div>
+            <div id="port-breakdown" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="resetAll()" class="w-full py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+              ↺ Reset Semua Tanggal (26/27)
+            </button>
+            <button type="button" onclick="switchTab('preview')" class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800">
+              👁 Lihat Pratinjau Slide →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Kapal Aktif -->
+      <div class="bg-white rounded-2xl shadow-sm border p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-sm font-extrabold">Daftar Kunjungan Kapal (<span id="lbl-count">0</span> Kapal pada <span id="lbl-date-active"></span>)</h3>
+            <select id="filter-port" class="border rounded-lg px-2 py-1 text-xs font-bold bg-slate-50" onchange="renderShipsTable()">
+              <option value="ALL">Semua (Waisai &amp; Pelabuhan 300)</option>
+              <option value="WAISAI">WAISAI</option>
+              <option value="PELABUHAN 300">PELABUHAN 300</option>
+            </select>
+          </div>
+          <button type="button" onclick="addShipRow()" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-500">
+            + Tambah Kapal Manual
+          </button>
+        </div>
+        <div class="max-h-96 overflow-auto border rounded-lg">
+          <table class="w-full text-[11px] text-left">
+            <thead class="bg-slate-100 sticky top-0 font-bold">
+              <tr>
+                <th class="p-2">No</th><th class="p-2">Jenis LK3</th><th class="p-2">Nama Kapal</th>
+                <th class="p-2">Jenis Kapal</th><th class="p-2">Perusahaan</th><th class="p-2">GT</th><th class="p-2">Kap. Penumpang</th>
+                <th class="p-2">Asal (Tiba Dari)</th><th class="p-2">Tgl Tiba</th>
+                <th class="p-2">Tujuan (Berangkat Ke)</th><th class="p-2">Tgl Berangkat</th>
+                <th class="p-2">Penumpang Lanjutan</th><th class="p-2">Penumpang Turun</th><th class="p-2">Penumpang Naik</th><th class="p-2 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ships-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EDITOR BMKG, BACKGROUND, PEMBANDING & FOTO ==================== -->
+    <section id="tab-editor" class="hidden space-y-6">
+
+      <!-- BACKGROUND SLIDE 1 & SLIDE 8 -->
+      <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+          <div>
+            <h2 class="text-base font-extrabold">Background Slide Pertama (Slide 1) &amp; Slide Terakhir (Slide 8)</h2>
+            <p class="text-[11px] text-slate-500">Simpan gambar background bersih di GitHub dengan nama <code>bg-posko.png</code> atau <code>bg-posko.jpg</code>, atau unggah di bawah ini.</p>
+          </div>
+          <button type="button" onclick="clearBgCover()" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100">
+            🗑 Reset Background
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <label for="bg-cover-input"
+            ondragover="handleDragOver(event, this)"
+            ondragleave="handleDragLeave(event, this)"
+            ondrop="handleBgDrop(event, this)"
+            class="flex flex-col items-center justify-center border-2 border-dashed border-sky-400 bg-sky-50/50 hover:bg-sky-50 rounded-xl p-4 cursor-pointer text-center transition">
+            <div class="text-2xl mb-1">🖼️</div>
+            <p class="text-xs font-extrabold text-sky-900">Klik atau seret Gambar Background Slide 1 &amp; Slide 8</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Format <code>.jpg</code> / <code>.png</code> (otomatis masuk ke Pratinjau, PDF, &amp; PPT)</p>
+            <input id="bg-cover-input" type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)" />
+          </label>
+          <div class="space-y-2">
+            <div id="bg-preview-box" class="h-28 bg-slate-100 border rounded-xl flex items-center justify-center overflow-hidden text-slate-400 font-semibold">
+              Belum ada gambar background
+            </div>
+            <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+              <input id="chk-bg-backdrop" type="checkbox" class="w-4 h-4 accent-sky-600" onchange="state.bgBackdrop=this.checked; saveState(); if(!document.getElementById('tab-preview').classList.contains('hidden')) renderSlides();" />
+              <span>Beri lapisan biru lembut di belakang teks</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h2 class="text-base font-extrabold">Parameter Ringkasan &amp; Puncak Arus (Slide 3)</h2>
+            <label class="flex items-center gap-1.5 font-bold text-sky-800 cursor-pointer">
+              <input id="chk-auto-peak" type="checkbox" checked class="w-4 h-4 accent-sky-600" onchange="state.meta.autoPeak=this.checked; syncSavedToCumulative(); saveState(); renderDashboard();" />
+              <span>Hitung Otomatis Puncak Arus</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-bold block mb-1">Total Call Kumulatif</label><input id="ed-call" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta()" /></div>
+            <div><label class="font-bold block mb-1">Penumpang Lanjutan Kumulatif</label><input id="ed-lanj" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta()" /></div>
+            <div class="col-span-2"><label class="font-bold block mb-1">Puncak Arus Mudik (18–27 Des • Naik Terbanyak)</label><input id="ed-mudik" type="text" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+            <div><label class="font-bold block mb-1">Mudik Penumpang Turun</label><input id="ed-mudik-t" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+            <div><label class="font-bold block mb-1">Mudik Penumpang Naik</label><input id="ed-mudik-n" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+            <div class="col-span-2"><label class="font-bold block mb-1">Puncak Arus Balik (28 Des–6 Jan • Turun Terbanyak)</label><input id="ed-balik" type="text" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+            <div><label class="font-bold block mb-1">Balik Penumpang Turun</label><input id="ed-balik-t" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+            <div><label class="font-bold block mb-1">Balik Penumpang Naik</label><input id="ed-balik-n" type="number" class="w-full border rounded px-2.5 py-1.5" onchange="saveMeta(true)" /></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h2 class="text-base font-extrabold">Prakiraan Cuaca BMKG Raja Ampat (Slide 6)</h2>
+            <button type="button" onclick="clearBmkgDoc()" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100">
+              🗑 Reset Dokumen BMKG
+            </button>
+          </div>
+
+          <label for="bmkg-pdf-input"
+            ondragover="handleDragOver(event, this)"
+            ondragleave="handleDragLeave(event, this)"
+            ondrop="handleBmkgDrop(event, this)"
+            class="flex flex-col items-center justify-center border-2 border-dashed border-sky-400 bg-sky-50/50 hover:bg-sky-50 rounded-xl p-4 cursor-pointer text-center transition">
+            <div class="text-2xl mb-1">🌦️</div>
+            <p class="text-xs font-extrabold text-sky-900">Klik atau seret File PDF / Gambar Prakiraan Cuaca BMKG ke sini</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Semua halaman PDF digabung ke <strong>1 Slide</strong> di sisi kanan Slide 6</p>
+            <input id="bmkg-pdf-input" type="file" accept=".pdf,application/pdf,image/*" class="hidden" onchange="handleBmkgUpload(event)" />
+          </label>
+
+          <div id="bmkg-preview-thumbs" class="hidden space-y-1.5">
+            <div id="bmkg-upload-info" class="text-[11px] font-extrabold text-emerald-700"></div>
+            <div id="bmkg-thumbs-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div><label class="font-bold block mb-1">Kondisi Sinoptik (Otomatis dari PDF / Bisa Diedit)</label><input id="ed-sinoptik" type="text" class="w-full border rounded px-2.5 py-1.5" onchange="state.bmkg.sinoptik=this.value; saveState();" /></div>
+          <div><label class="font-bold block mb-1">Peringatan Gelombang (Otomatis dari PDF / Bisa Diedit)</label><input id="ed-warning" type="text" class="w-full border rounded px-2.5 py-1.5" onchange="state.bmkg.warning=this.value; saveState();" /></div>
+        </div>
+      </div>
+
+      <!-- EDITOR TABEL PASANG SURUT (SLIDE 6 KIRI) -->
+      <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+          <div>
+            <h2 class="text-base font-extrabold">Data Prakiraan Pasang Surut Perairan Waisai &amp; Raja Ampat (Slide 6 Kiri)</h2>
+            <p class="text-[11px] text-slate-500">Data 3 hari (Jam 01–24 WIT, dalam meter) ditampilkan dalam bentuk Grafik + Tabel di sisi kiri Slide 6.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="ed-tide-lbl1" type="text" class="w-20 border rounded px-2 py-1 font-bold text-center" onchange="state.bmkg.tideLabels[0]=this.value; saveState();" />
+            <input id="ed-tide-lbl2" type="text" class="w-20 border rounded px-2 py-1 font-bold text-center" onchange="state.bmkg.tideLabels[1]=this.value; saveState();" />
+            <input id="ed-tide-lbl3" type="text" class="w-20 border rounded px-2 py-1 font-bold text-center" onchange="state.bmkg.tideLabels[2]=this.value; saveState();" />
+          </div>
+        </div>
+        <div class="max-h-56 overflow-auto border rounded-lg">
+          <table class="w-full text-xs text-center">
+            <thead class="bg-slate-100 sticky top-0 font-bold">
+              <tr><th class="p-1.5">Jam (WIT)</th><th class="p-1.5" id="th-tide-1">Hari 1 (m)</th><th class="p-1.5" id="th-tide-2">Hari 2 (m)</th><th class="p-1.5" id="th-tide-3">Hari 3 (m)</th></tr>
+            </thead>
+            <tbody id="ed-tide-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+          <div>
+            <h2 class="text-base font-extrabold">Data Perbandingan Harian Nataru 2025/2026 &amp; 2026/2027 (Slide 4 &amp; 5)</h2>
+            <p class="text-xs text-slate-500">Kolom 2025/2026 terisi dari data LK3 Waisai 2025/2026. Kolom 2026/2027 terisi otomatis dari setiap tanggal yang Anda simpan.</p>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer hover:bg-indigo-100">
+            📂 Update Pembanding 25/26 dari Excel LK3
+            <input type="file" accept=".xlsx,.xls,.csv" multiple class="hidden" onchange="import2025Baseline(event)" />
+          </label>
+        </div>
+        <div class="max-h-72 overflow-auto border rounded-lg">
+          <table class="w-full text-xs text-center">
+            <thead class="bg-slate-100 sticky top-0 font-bold">
+              <tr><th class="p-2">Tanggal</th><th class="p-2">Penumpang Turun 25/26</th><th class="p-2">Penumpang Naik 25/26</th><th class="p-2">Penumpang Turun 26/27</th><th class="p-2">Penumpang Naik 26/27</th></tr>
+            </thead>
+            <tbody id="ed-daily-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-3">
+        <h2 class="text-base font-extrabold border-b pb-2">Dokumentasi Kegiatan Posko Waisai &amp; Pelabuhan 300 (Slide 7 — 3 Foto)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="ed-photos-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRATINJAU SLIDE ==================== -->
+    <section id="tab-preview" class="hidden">
+      <div id="slides-box" class="space-y-6 mx-auto" style="width: 1120px;">
+
+        <!-- SLIDE 1: COVER -->
+        <div id="slide-1" class="slide-wrapper cover-bg flex flex-col items-center px-10 text-center">
+          <img id="s1-bg-img" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="Background Slide 1" />
+          <div id="s1-default-decor" class="absolute inset-0 pointer-events-none opacity-25 flex flex-col justify-between p-6">
+            <div class="flex justify-between text-sky-900 font-black text-xs"><span>❄️ KEMENHUB RI</span><span>⚓ DITJEN HUBLA</span><span>🎄 NATARU 2026/2027</span></div>
+            <div class="flex justify-between text-sky-900 font-black text-xs"><span>⛴ PELABUHAN WAISAI</span><span>🚢 PELABUHAN 300</span><span>🏝️ RAJA AMPAT</span></div>
+          </div>
+          <div id="s1-text-box" class="relative z-10 mt-[156px] space-y-2 max-w-4xl">
+            <h1 class="text-[40px] leading-normal font-black text-white tracking-wide outline-txt">LAPORAN HARIAN POSKO</h1>
+            <h2 class="text-[19px] leading-snug font-black text-amber-300 tracking-wide outline-txt">
+              PENYELENGGARAAN ANGKUTAN LAUT NATAL 2026<br/>DAN TAHUN BARU 2027
+            </h2>
+            <div class="pt-1 space-y-2">
+              <div class="text-[26px] leading-snug font-black text-white outline-txt">KANTOR UPP KELAS II RAJA AMPAT</div>
+              <div>
+                <span class="text-[15px] leading-normal font-extrabold text-sky-950 bg-white/90 inline-block px-6 py-1 rounded-full shadow">PELABUHAN WAISAI &amp; PELABUHAN 300</span>
+              </div>
+              <div id="s1-date" class="text-[21px] leading-normal font-black text-white outline-txt"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2 PAGINATED -->
+        <div id="slide-2-pages" class="space-y-6"></div>
+
+        <!-- SLIDE 3: RINGKASAN & PUNCAK ARUS -->
+        <div id="slide-3" class="slide-wrapper bg-gradient-to-br from-sky-50 via-white to-sky-100 flex flex-col justify-between">
+          <div class="bg-gradient-to-r from-sky-900 via-sky-800 to-blue-900 text-white font-black text-sm px-6 py-3 border-b-4 border-amber-400 flex items-center justify-between">
+            <span class="leading-normal">⚓ KUNJUNGAN KAPAL PELABUHAN WAISAI &amp; PELABUHAN 300 PER <span id="s3-short" class="text-amber-300"></span></span>
+            <span class="bg-amber-400 text-slate-900 px-3.5 py-1 rounded-full text-xs font-black leading-normal"><span id="s3-call">0</span> CALL</span>
+          </div>
+
+          <div class="px-6 py-3 space-y-3 flex-1 flex flex-col justify-between">
+            <div class="bg-white rounded-xl overflow-hidden border border-sky-200 shadow-sm">
+              <div class="grid grid-cols-12 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-black text-xs px-4 py-2">
+                <div class="col-span-4">JUMLAH PENUMPANG</div>
+                <div class="col-span-3 text-center">ARUS MUDIK (18–27 DES)</div>
+                <div class="col-span-3 text-center">ARUS BALIK (28 DES–6 JAN)</div>
+                <div class="col-span-2 text-center">TOTAL</div>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs font-extrabold px-4">
+                <div class="grid grid-cols-12 py-2 items-center"><div class="col-span-4 text-slate-700">PENUMPANG TURUN</div><div class="col-span-3 text-center" id="s3-tm">-</div><div class="col-span-3 text-center" id="s3-tb">-</div><div class="col-span-2 text-center text-emerald-700 font-black" id="s3-t">0 JIWA</div></div>
+                <div class="grid grid-cols-12 py-2 items-center"><div class="col-span-4 text-slate-700">PENUMPANG NAIK</div><div class="col-span-3 text-center" id="s3-nm">-</div><div class="col-span-3 text-center" id="s3-nb">-</div><div class="col-span-2 text-center text-amber-700 font-black" id="s3-n">0 JIWA</div></div>
+                <div class="grid grid-cols-12 py-2 items-center"><div class="col-span-4 text-slate-700">PENUMPANG LANJUTAN</div><div class="col-span-3 text-center" id="s3-lm">-</div><div class="col-span-3 text-center" id="s3-lb">-</div><div class="col-span-2 text-center text-sky-700 font-black" id="s3-l">0 JIWA</div></div>
+                <div class="grid grid-cols-12 py-2 items-center bg-sky-50"><div class="col-span-4 text-sky-950 font-black">TOTAL PENUMPANG</div><div class="col-span-3 text-center" id="s3-totm">-</div><div class="col-span-3 text-center" id="s3-totb">-</div><div class="col-span-2 text-center text-sky-900 font-black" id="s3-tot">0 JIWA</div></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-3 border-l-4 border-amber-500 shadow-sm space-y-1">
+                <div class="text-[10px] font-black uppercase text-amber-700 leading-normal">🚢 PUNCAK ARUS MUDIK (Naik Terbanyak 18–27 Des)</div>
+                <div id="s3-mudik" class="text-xs font-black text-slate-900 leading-normal">-</div>
+                <div class="flex gap-4 text-[11px] font-bold text-slate-600 leading-normal">
+                  <span>Turun: <strong id="s3-mt" class="text-emerald-700">0 JIWA</strong></span>
+                  <span>Naik: <strong id="s3-mn" class="text-amber-700">0 JIWA</strong></span>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border-l-4 border-emerald-500 shadow-sm space-y-1">
+                <div class="text-[10px] font-black uppercase text-emerald-700 leading-normal">⚓ PUNCAK ARUS BALIK (Turun Terbanyak 28 Des–6 Jan)</div>
+                <div id="s3-balik" class="text-xs font-black text-slate-900 leading-normal">-</div>
+                <div class="flex gap-4 text-[11px] font-bold text-slate-600 leading-normal">
+                  <span>Turun: <strong id="s3-bt" class="text-emerald-700">0 JIWA</strong></span>
+                  <span>Naik: <strong id="s3-bn" class="text-amber-700">0 JIWA</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl overflow-hidden border border-sky-200 shadow-sm">
+              <div class="bg-sky-800 text-white font-black text-[11px] px-4 py-1.5 leading-normal">
+                PERBANDINGAN NATARU 2025/2026 DENGAN NATARU 2026/2027 PADA PERIODE YANG SAMA
+              </div>
+              <div class="p-3 grid grid-cols-3 gap-4 text-xs font-black text-center">
+                <div class="p-2.5 border rounded-lg bg-slate-50">
+                  <div class="text-[10px] text-slate-500">PENUMPANG TURUN (25/26 vs 26/27)</div>
+                  <div id="s3-c-t" class="text-sm text-sky-900 mt-0.5">0 vs 0</div>
+                  <div id="s3-p-t" class="text-sm font-black text-emerald-600 mt-0.5">0,00%</div>
+                </div>
+                <div class="p-2.5 border rounded-lg bg-slate-50">
+                  <div class="text-[10px] text-slate-500">PENUMPANG NAIK (25/26 vs 26/27)</div>
+                  <div id="s3-c-n" class="text-sm text-sky-900 mt-0.5">0 vs 0</div>
+                  <div id="s3-p-n" class="text-sm font-black text-emerald-600 mt-0.5">0,00%</div>
+                </div>
+                <div class="p-2.5 border-2 border-lime-400 rounded-lg bg-lime-100">
+                  <div class="text-[10px] text-slate-700">TOTAL PENUMPANG (25/26 vs 26/27)</div>
+                  <div id="s3-c-tot" class="text-sm text-slate-900 mt-0.5">0 vs 0</div>
+                  <div id="s3-p-tot" class="text-lg font-black text-emerald-800">0,00%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-sky-950 text-sky-200 text-[9px] font-bold px-6 py-1.5 flex justify-between leading-normal">
+            <span>KANTOR UPP KELAS II RAJA AMPAT</span>
+            <span>POSKO TERPADU ANGKUTAN LAUT NATARU 2026/2027</span>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: PERBANDINGAN HARIAN -->
+        <div id="slide-4" class="slide-wrapper p-4 flex flex-col justify-between bg-gradient-to-b from-sky-50 to-white">
+          <div class="text-center mb-1.5">
+            <div class="text-sm font-black text-slate-900 leading-normal">PERBANDINGAN HARIAN PENUMPANG ANGKUTAN LAUT NATARU 2025/2026 &amp; 2026/2027</div>
+            <div class="text-xs font-extrabold text-sky-800 leading-normal">PELABUHAN WAISAI &amp; PELABUHAN 300 • KANTOR UPP KELAS II RAJA AMPAT</div>
+          </div>
+          <div class="flex-1">
+            <table class="tbl-harian w-full border-collapse bg-white text-center shadow-sm">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="bg-sky-800 text-white font-black">NO</th>
+                  <th rowspan="2" class="bg-sky-800 text-white font-black">TANGGAL</th>
+                  <th colspan="3" class="bg-sky-700 text-white font-black">NATARU 2025/2026</th>
+                  <th colspan="3" class="bg-amber-500 text-slate-950 font-black">NATARU 2026/2027</th>
+                  <th colspan="3" class="bg-emerald-700 text-white font-black">PERTUMBUHAN (%)</th>
+                </tr>
+                <tr class="bg-sky-100 text-slate-900 font-extrabold">
+                  <th>PNP TURUN</th><th>PNP NAIK</th><th>TOTAL</th>
+                  <th class="bg-amber-100">PNP TURUN</th><th class="bg-amber-100">PNP NAIK</th><th class="bg-amber-100">TOTAL</th>
+                  <th class="bg-emerald-100">PNP TURUN</th><th class="bg-emerald-100">PNP NAIK</th><th class="bg-emerald-100">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="s4-tbody"></tbody>
+              <tfoot id="s4-tfoot" class="bg-sky-800 text-white font-black"></tfoot>
+            </table>
+          </div>
+          <div class="text-[9px] font-bold text-slate-500 flex justify-between pt-1 leading-normal">
+            <span>Keterangan: Pertumbuhan (%) dihitung secara kumulatif pada periode tanggal yang sama.</span>
+            <span>KANTOR UPP KELAS II RAJA AMPAT</span>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: GRAFIK PERBANDINGAN & RINGKASAN PUNCAK -->
+        <div id="slide-5" class="slide-wrapper flex flex-col justify-between bg-slate-900 text-white p-5">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+            <div class="text-xs font-black tracking-wide text-amber-300 leading-normal">📊 GRAFIK PERBANDINGAN PENUMPANG NATARU 2025/2026 DENGAN 2026/2027</div>
+            <div class="text-[10px] font-bold text-sky-300 leading-normal">PELABUHAN WAISAI &amp; PELABUHAN 300</div>
+          </div>
+          <div class="flex-1 min-h-0"><canvas id="s5-chart"></canvas></div>
+          <div class="mt-3 bg-white text-slate-900 rounded-xl px-5 py-2.5 grid grid-cols-2 gap-4 items-center text-xs shadow">
+            <div class="border-r pr-4 space-y-0.5">
+              <div class="text-[10px] font-black text-amber-700 leading-normal">▲ PUNCAK ARUS MUDIK (18–27 DES)</div>
+              <div class="font-black leading-normal" id="s5-mudik">-</div>
+              <div class="text-[11px] font-bold text-slate-600 leading-normal">Turun: <span id="s5-mt">0</span> • Naik: <span id="s5-mn" class="text-amber-700">0</span></div>
+            </div>
+            <div class="space-y-0.5">
+              <div class="text-[10px] font-black text-emerald-700 leading-normal">▼ PUNCAK ARUS BALIK (28 DES–6 JAN)</div>
+              <div class="font-black leading-normal" id="s5-balik">-</div>
+              <div class="text-[11px] font-bold text-slate-600 leading-normal">Turun: <span id="s5-bt" class="text-emerald-700">0</span> • Naik: <span id="s5-bn">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6 (SELALU 1 SLIDE: KIRI PASANG SURUT, KANAN HASIL BMKG) -->
+        <div id="slide-6-pages"></div>
+
+        <!-- SLIDE 7: DOKUMENTASI (3 FOTO) -->
+        <div id="slide-7" class="slide-wrapper bg-gradient-to-br from-slate-700 via-slate-800 to-sky-950 p-6 flex flex-col justify-between">
+          <div class="bg-sky-100 rounded-2xl py-2.5 px-8 mx-auto text-center shadow mb-4 border-b-4 border-amber-400">
+            <div class="text-base font-black text-slate-900 leading-normal">DOKUMENTASI KEGIATAN POSKO NATARU KANTOR UPP KELAS II RAJA AMPAT</div>
+            <div class="text-xs font-extrabold text-sky-800 leading-normal">PELABUHAN WAISAI &amp; PELABUHAN 300 — <span id="s7-date"></span></div>
+          </div>
+          <div class="grid grid-cols-3 gap-5 flex-1 min-h-0" id="s7-grid"></div>
+          <div class="text-[9px] font-bold text-sky-200/80 flex justify-between pt-3">
+            <span>POSKO TERPADU ANGKUTAN LAUT NATARU 2026/2027</span>
+            <span>KANTOR UPP KELAS II RAJA AMPAT</span>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: CLOSING -->
+        <div id="slide-8" class="slide-wrapper cover-bg flex flex-col items-center px-10 text-center">
+          <img id="s8-bg-img" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="Background Slide 8" />
+          <div id="s8-default-decor" class="absolute inset-0 pointer-events-none opacity-25 flex flex-col justify-between p-6">
+            <div class="flex justify-between text-sky-900 font-black text-xs"><span>❄️ KEMENHUB RI</span><span>⚓ DITJEN HUBLA</span><span>🎄 NATARU 2026/2027</span></div>
+            <div class="flex justify-between text-sky-900 font-black text-xs"><span>⛴ PELABUHAN WAISAI</span><span>🚢 PELABUHAN 300</span><span>🏝️ RAJA AMPAT</span></div>
+          </div>
+          <div id="s8-text-box" class="relative z-10 mt-[180px] space-y-2 max-w-4xl">
+            <div class="text-[34px] leading-snug font-black text-white outline-txt">KANTOR UPP KELAS II RAJA AMPAT</div>
+            <div class="text-[20px] leading-snug font-black text-amber-300 outline-txt">PELABUHAN WAISAI &amp; PELABUHAN 300</div>
+            <div class="text-[44px] leading-snug font-black text-white pt-2 outline-txt">TERIMA KASIH</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    if (typeof pdfjsLib !== "undefined") {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const KEY = "posko_waisai_pel300_v19";
+    const PORTS = ["WAISAI", "PELABUHAN 300"];
+    const ROWS_PER_SLIDE = 24;
+
+    const DATES = [
+      { key:"18-Dec", label:"18 DESEMBER 2026", d:18, m:12, y:2026, t25:440,  n25:553 },
+      { key:"19-Dec", label:"19 DESEMBER 2026", d:19, m:12, y:2026, t25:494,  n25:647 },
+      { key:"20-Dec", label:"20 DESEMBER 2026", d:20, m:12, y:2026, t25:773,  n25:974 },
+      { key:"21-Dec", label:"21 DESEMBER 2026", d:21, m:12, y:2026, t25:675,  n25:806 },
+      { key:"22-Dec", label:"22 DESEMBER 2026", d:22, m:12, y:2026, t25:546,  n25:626 },
+      { key:"23-Dec", label:"23 DESEMBER 2026", d:23, m:12, y:2026, t25:661,  n25:791 },
+      { key:"24-Dec", label:"24 DESEMBER 2026", d:24, m:12, y:2026, t25:1013, n25:705 },
+      { key:"25-Dec", label:"25 DESEMBER 2026", d:25, m:12, y:2026, t25:390,  n25:345 },
+      { key:"26-Dec", label:"26 DESEMBER 2026", d:26, m:12, y:2026, t25:585,  n25:617 },
+      { key:"27-Dec", label:"27 DESEMBER 2026", d:27, m:12, y:2026, t25:492,  n25:567 },
+      { key:"28-Dec", label:"28 DESEMBER 2026", d:28, m:12, y:2026, t25:663,  n25:669 },
+      { key:"29-Dec", label:"29 DESEMBER 2026", d:29, m:12, y:2026, t25:753,  n25:722 },
+      { key:"30-Dec", label:"30 DESEMBER 2026", d:30, m:12, y:2026, t25:511,  n25:724 },
+      { key:"31-Dec", label:"31 DESEMBER 2026", d:31, m:12, y:2026, t25:645,  n25:716 },
+      { key:"1-Jan",  label:"1 JANUARI 2027",   d:1,  m:1,  y:2027, t25:204,  n25:418 },
+      { key:"2-Jan",  label:"2 JANUARI 2027",   d:2,  m:1,  y:2027, t25:641,  n25:730 },
+      { key:"3-Jan",  label:"3 JANUARI 2027",   d:3,  m:1,  y:2027, t25:533,  n25:648 },
+      { key:"4-Jan",  label:"4 JANUARI 2027",   d:4,  m:1,  y:2027, t25:668,  n25:724 },
+      { key:"5-Jan",  label:"5 JANUARI 2027",   d:5,  m:1,  y:2027, t25:719,  n25:555 },
+      { key:"6-Jan",  label:"6 JANUARI 2027",   d:6,  m:1,  y:2027, t25:627,  n25:499 }
+    ];
+
+    function defaultState() {
+      return {
+        dateKey: "18-Dec",
+        bgImg: null,
+        bgBackdrop: false,
+        savedByDate: {},
+        uploadBufferDN: [],
+        uploadBufferLN: [],
+        daily: DATES.map(d => ({ key: d.key, label: d.label, t25: d.t25, n25: d.n25, t26: null, n26: null })),
+        meta: {
+          autoPeak: true,
+          totalCall: 0, lanjutanCum: 0,
+          mudikTitle: "-", mudikTurun: 0, mudikNaik: 0,
+          balikTitle: "-", balikTurun: 0, balikNaik: 0
+        },
+        bmkg: {
+          sinoptik: "Kondisi cuaca secara umum berawan hingga hujan ringan di Perairan Raja Ampat - Sorong.",
+          warning: "Waspada tinggi gelombang signifikan 1.30 - 2.10 m (Sedang) di Perairan Raja Ampat - Sorong.",
+          pdfPages: [],
+          tideLabels: ["29 Des", "30 Des", "31 Des"],
+          tide1: [0.3,0.4,0.2,0.3,0.4,0.7,1.1,1.5,1.8,1.7,1.6,1.4,1.2,1.0,0.9,0.8,0.9,1.1,1.3,1.5,1.8,1.8,1.5,1.2],
+          tide2: [0.9,0.7,0.4,0.4,0.4,0.6,0.9,1.2,1.4,1.6,1.6,1.5,1.4,1.2,1.0,0.8,0.8,0.9,1.1,1.2,1.4,1.5,1.5,1.4],
+          tide3: [1.2,0.9,0.7,0.5,0.5,0.6,0.8,1.0,1.3,1.5,1.6,1.6,1.5,1.3,1.1,1.0,0.8,0.8,0.9,1.0,1.2,1.3,1.4,1.4],
+          areas: [
+            { no:"01", wilayah:"Perairan Raja Ampat bag. Utara", cuaca:"Hujan Ringan", kec:"5 - 9 (Gust 18)", gel:"Sedang" },
+            { no:"02", wilayah:"Perairan Raja Ampat - Sorong", cuaca:"Hujan Ringan", kec:"5 - 9 (Gust 20)", gel:"Sedang" },
+            { no:"03", wilayah:"Perairan Misool", cuaca:"Berawan", kec:"4 - 8 (Gust 15)", gel:"Sedang" },
+            { no:"04", wilayah:"Perairan Waigeo - Waisai", cuaca:"Hujan Ringan", kec:"5 - 9 (Gust 18)", gel:"Sedang" }
+          ]
+        },
+        photos: Array.from({ length: 3 }, (_, i) => ({ title: `Dokumentasi Posko Waisai & Pel. 300 #${i + 1}`, dataUrl: null }))
+      };
+    }
+
+    let state = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("posko_waisai_pel300_v18"));
+        if (s && s.savedByDate && Array.isArray(s.daily)) {
+          const def = defaultState();
+          if (!s.bmkg.pdfPages) s.bmkg.pdfPages = [];
+          if (!s.bmkg.tideLabels) s.bmkg.tideLabels = def.bmkg.tideLabels;
+          if (!s.bmkg.tide1) s.bmkg.tide1 = s.bmkg.tide || def.bmkg.tide1;
+          if (!s.bmkg.tide2) s.bmkg.tide2 = def.bmkg.tide2;
+          if (!s.bmkg.tide3) s.bmkg.tide3 = def.bmkg.tide3;
+          if (s.meta.autoPeak === undefined) s.meta.autoPeak = true;
+          if (s.meta.balikTurun === undefined) s.meta.balikTurun = 0;
+          if (s.meta.balikNaik === undefined) s.meta.balikNaik = 0;
+          if (s.bgBackdrop === undefined) s.bgBackdrop = false;
+          if (Array.isArray(s.photos)) s.photos = s.photos.slice(0, 3);
+          return s;
+        }
+      } catch (e) {}
+      return defaultState();
+    })();
+
+    let repoBgDataUrl = null;
+    let rawTablesDN = [];
+    let rawTablesLN = [];
+    let lastUploadedCat = "DN";
+    let chart5 = null;
+    let chart6Inst = null;
+
+    const getEffectiveBg = () => state.bgImg || repoBgDataUrl || null;
+
+    function getReportFileName(ext) {
+      const day = state.daily.find(d => d.key === state.dateKey) || state.daily[0];
+      return `LAPORAN HARIAN POSKO NATARU 26-27 ${day.label} KANTOR UPP KELAS II RAJA AMPAT.${ext}`;
+    }
+
+    async function loadRepoBgIfPresent() {
+      const candidates = ["./bg-posko.png", "./bg-posko.jpg", "./bg-posko.jpeg", "./background.png", "./background.jpg"];
+      for (const path of candidates) {
+        try {
+          const resp = await fetch(path);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            if (blob.type.startsWith("image/")) {
+              const r = new FileReader();
+              r.onload = ev => {
+                repoBgDataUrl = ev.target.result;
+                renderBgPreview();
+                if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+              };
+              r.readAsDataURL(blob);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (location.hostname.endsWith(".github.io")) {
+        try {
+          const owner = location.hostname.split(".")[0];
+          const repo = location.pathname.split("/").filter(Boolean)[0];
+          if (owner && repo) {
+            const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+            if (res.ok) {
+              const files = await res.json();
+              const imgFile = files.find(f => /\.(png|jpe?g|webp)$/i.test(f.name) && !/favicon|icon/i.test(f.name));
+              if (imgFile && imgFile.download_url) {
+                const imgResp = await fetch(imgFile.download_url);
+                if (imgResp.ok) {
+                  const blob = await imgResp.blob();
+                  const r = new FileReader();
+                  r.onload = ev => {
+                    repoBgDataUrl = ev.target.result;
+                    renderBgPreview();
+                    if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+                  };
+                  r.readAsDataURL(blob);
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    function fitSlidesToViewport() {
+      const container = document.getElementById("tab-preview");
+      const box = document.getElementById("slides-box");
+      if (!container || !box || container.classList.contains("hidden")) return;
+      const avail = container.clientWidth - 8;
+      if (avail > 0 && avail < 1120) {
+        box.style.zoom = (avail / 1120).toFixed(4);
+      } else {
+        box.style.zoom = 1;
+      }
+    }
+    window.addEventListener("resize", fitSlidesToViewport);
+
+    const saveState = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        try {
+          const slim = { ...state, uploadBufferDN: [], uploadBufferLN: [] };
+          localStorage.setItem(KEY, JSON.stringify(slim));
+        } catch (err) {}
+      }
+    };
+
+    const fmtInt = (n) => (n === null || n === undefined || n === "-") ? "-" : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const fmtDec = (n) => (n === null || isNaN(n)) ? "-" : n.toFixed(2).replace(".", ",");
+    const fmtPct = (n) => (n === null || isNaN(n)) ? "-" : n.toFixed(2).replace(".", ",") + "%";
+    const shortDt = (s) => (!s || s === "-") ? "-" : String(s).replace(/(\d{2}:\d{2}):00\b/, "$1");
+    const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function matchWaisaiOr300(txt) {
+      const u = String(txt || "").toUpperCase();
+      if (u.includes("300")) return "PELABUHAN 300";
+      if (u.includes("WAISAI")) return "WAISAI";
+      return null;
+    }
+
+    function extractDMY(rawVal, fmtVal) {
+      if (typeof rawVal === "number" && rawVal > 20000 && typeof XLSX !== "undefined" && XLSX.SSF) {
+        const dt = XLSX.SSF.parse_date_code(rawVal);
+        if (dt && dt.d && dt.m) return { d: dt.d, m: dt.m, y: dt.y };
+      }
+      const s = String(fmtVal || "").trim();
+      if (!s || s === "-") return null;
+
+      const iso = s.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (iso) return { y: +iso[1], m: +iso[2], d: +iso[3] };
+
+      const dmy = s.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2}|\d{2})\b/);
+      if (dmy) {
+        let a = +dmy[1], b = +dmy[2], y = +dmy[3];
+        if (y < 100) y += 2000;
+        if (b > 12) return { d: b, m: a, y };
+        return { d: a, m: b, y };
+      }
+      return null;
+    }
+
+    function matchesSelectedDate(ship) {
+      const chkDate = document.getElementById("chk-filter-date");
+      if (!chkDate || !chkDate.checked) return true;
+      const target = DATES.find(x => x.key === state.dateKey);
+      if (!target) return true;
+
+      const pBrg = ship.berangkatDMY || extractDMY(null, ship.berangkat);
+      const pTiba = ship.tibaDMY || extractDMY(null, ship.tiba);
+      const refDate = pBrg || pTiba;
+      return refDate && refDate.d === target.d && refDate.m === target.m;
+    }
+
+    function isDateSaved(dateKey = state.dateKey) {
+      return Array.isArray(state.savedByDate[dateKey]);
+    }
+
+    function filterShipBuffer(buf, sourceLabel) {
+      const chkPort = document.getElementById("chk-filter-port");
+      const chkPax = document.getElementById("chk-filter-pax");
+      const filterPortOn = chkPort ? chkPort.checked : true;
+      const filterPaxOn = chkPax ? chkPax.checked : true;
+
+      return (buf || [])
+        .map((s, idx) => ({ ...s, _idx: idx, _src: sourceLabel }))
+        .filter(s => {
+          if (filterPortOn && !matchWaisaiOr300(s.pelabuhan)) return false;
+          if (!matchesSelectedDate(s)) return false;
+          if (filterPaxOn && !s._manual) {
+            const totalOrang = (Number(s.turun)||0) + (Number(s.naik)||0) + (Number(s.lanjutan)||0);
+            if (totalOrang <= 0) return false;
+          }
+          return true;
+        });
+    }
+
+    function getActiveShips() {
+      if (isDateSaved(state.dateKey)) {
+        return state.savedByDate[state.dateKey].map((s, idx) => ({ ...s, _idx: idx, _src: "SAVED" }));
+      }
+      const dn = filterShipBuffer(state.uploadBufferDN, "DN");
+      const ln = filterShipBuffer(state.uploadBufferLN, "LN");
+      return [...dn, ...ln];
+    }
+
+    function computeHalfPeriodStats() {
+      const halfIdx = Math.floor(DATES.length / 2);
+      let bestMudik = null, bestBalik = null;
+      let mudik = { t: 0, n: 0, l: 0, hasData: false };
+      let balik = { t: 0, n: 0, l: 0, hasData: false };
+
+      DATES.forEach((d, idx) => {
+        let shipsForDay = null;
+        if (Array.isArray(state.savedByDate[d.key])) {
+          shipsForDay = state.savedByDate[d.key];
+        } else if (d.key === state.dateKey) {
+          const act = getActiveShips();
+          if (act.length > 0) shipsForDay = act;
+        }
+
+        if (shipsForDay) {
+          const bucket = idx < halfIdx ? mudik : balik;
+          bucket.hasData = true;
+          shipsForDay.forEach(s => {
+            const tur = Number(s.turun) || 0;
+            const naik = Number(s.naik) || 0;
+            const lanj = Number(s.lanjutan) || 0;
+            bucket.t += tur; bucket.n += naik; bucket.l += lanj;
+            if (idx < halfIdx) {
+              if (naik > 0 && (!bestMudik || naik > bestMudik.naik)) {
+                bestMudik = { nama: s.nama, dateLabel: d.label, turun: tur, naik: naik };
+              }
+            } else {
+              if (tur > 0 && (!bestBalik || tur > bestBalik.turun)) {
+                bestBalik = { nama: s.nama, dateLabel: d.label, turun: tur, naik: naik };
+              }
+            }
+          });
+        } else {
+          const dRow = state.daily[idx];
+          if (dRow && dRow.t26 !== null && dRow.n26 !== null) {
+            const bucket = idx < halfIdx ? mudik : balik;
+            bucket.hasData = true;
+            bucket.t += dRow.t26;
+            bucket.n += dRow.n26;
+          }
+        }
+      });
+
+      return { bestMudik, bestBalik, mudik, balik };
+    }
+
+    function applyAutoPeakIfEnabled() {
+      if (state.meta.autoPeak === false) return;
+      const { bestMudik, bestBalik } = computeHalfPeriodStats();
+      state.meta.mudikTitle = bestMudik ? `${bestMudik.nama} (${bestMudik.dateLabel})` : "-";
+      state.meta.mudikTurun = bestMudik ? bestMudik.turun : 0;
+      state.meta.mudikNaik = bestMudik ? bestMudik.naik : 0;
+      state.meta.balikTitle = bestBalik ? `${bestBalik.nama} (${bestBalik.dateLabel})` : "-";
+      state.meta.balikTurun = bestBalik ? bestBalik.turun : 0;
+      state.meta.balikNaik = bestBalik ? bestBalik.naik : 0;
+    }
+
+    function saveCurrentDate() {
+      const active = getActiveShips().map(({ _idx, _src, ...rest }) => rest);
+      state.savedByDate[state.dateKey] = JSON.parse(JSON.stringify(active));
+      syncSavedToCumulative();
+      saveState();
+      renderDashboard();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+      toast(`💾 Data tanggal ${state.dateKey} (${active.length} kapal DN+LN) tersimpan permanen!`);
+    }
+
+    function resetCurrentDate() {
+      delete state.savedByDate[state.dateKey];
+      const dayRow = state.daily.find(d => d.key === state.dateKey);
+      if (dayRow) { dayRow.t26 = null; dayRow.n26 = null; }
+      state.uploadBufferDN = (state.uploadBufferDN || []).filter(s => !matchesSelectedDate(s));
+      state.uploadBufferLN = (state.uploadBufferLN || []).filter(s => !matchesSelectedDate(s));
+      syncSavedToCumulative();
+      saveState();
+      renderDashboard();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+      toast(`🗑 Data tanggal ${state.dateKey} telah direset (tanggal lain tetap aman tersimpan).`);
+    }
+
+    function syncSavedToCumulative() {
+      let totCall = 0, totLanj = 0;
+      state.daily.forEach(d => {
+        const savedList = state.savedByDate[d.key];
+        if (Array.isArray(savedList)) {
+          let sumT = 0, sumN = 0, sumL = 0;
+          savedList.forEach(s => {
+            sumT += Number(s.turun) || 0;
+            sumN += Number(s.naik) || 0;
+            sumL += Number(s.lanjutan) || 0;
+          });
+          d.t26 = sumT;
+          d.n26 = sumN;
+          totCall += savedList.length;
+          totLanj += sumL;
+        }
+      });
+      state.meta.totalCall = totCall;
+      state.meta.lanjutanCum = totLanj;
+      applyAutoPeakIfEnabled();
+    }
+
+    function selectDatePill(key) {
+      state.dateKey = key;
+      document.getElementById("select-date").value = key;
+      saveState();
+      renderDashboard();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+    }
+
+    function switchTab(tab) {
+      ["upload", "editor", "preview"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        const b = document.getElementById("btn-" + t);
+        b.className = `px-3 py-2 rounded-lg text-xs font-bold ${t === tab ? "bg-sky-600 text-white" : "bg-slate-700 text-slate-200"}`;
+      });
+      if (tab === "preview") {
+        renderSlides();
+        setTimeout(fitSlidesToViewport, 30);
+      }
+    }
+
+    function shipTotals() {
+      const active = getActiveShips();
+      let gt=0, kap=0, lanj=0, tur=0, naik=0, jml=0, sLfT=0, sLfN=0;
+      const rows = active.map(s => {
+        const g = Number(s.gt)||0, kp = Number(s.kapasitas)||0;
+        const l = Number(s.lanjutan)||0, t = Number(s.turun)||0, n = Number(s.naik)||0;
+        const lfT = (t > 0 && kp > 0) ? (t / kp) * 100 : null;
+        const lfN = (n > 0 && kp > 0) ? ((l + n) / kp) * 100 : null;
+        gt+=g; kap+=kp; lanj+=l; tur+=t; naik+=n; jml+=(l+t+n);
+        if (lfT !== null) sLfT += lfT;
+        if (lfN !== null) sLfN += lfN;
+        return { ...s, pelabuhan: matchWaisaiOr300(s.pelabuhan) || s.pelabuhan || "WAISAI", g, kp, l, t, n, j: l+t+n, lfT, lfN };
+      });
+      const cnt = rows.length || 1;
+      return { rows, gt, kap, lanj, tur, naik, jml, avgLfT: sLfT/cnt, avgLfN: sLfN/cnt };
+    }
+
+    function dailyStats() {
+      let c25T=0, c25N=0, c26T=0, c26N=0, f25T=0, f25N=0, s25T=0, s25N=0;
+      const rows = state.daily.map(d => {
+        f25T += d.t25; f25N += d.n25;
+        const has = d.t26 !== null && d.n26 !== null;
+        let tot26=null, gT=null, gN=null, gTot=null;
+        if (has) {
+          tot26 = d.t26 + d.n26;
+          c25T += d.t25; c25N += d.n25; c26T += d.t26; c26N += d.n26;
+          s25T = c25T; s25N = c25N;
+          gT = c25T > 0 ? ((c26T - c25T) / c25T) * 100 : 0;
+          gN = c25N > 0 ? ((c26N - c25N) / c25N) * 100 : 0;
+          const a = c25T + c25N, b = c26T + c26N;
+          gTot = a > 0 ? ((b - a) / a) * 100 : 0;
+        }
+        return { ...d, tot25: d.t25 + d.n25, tot26, gT, gN, gTot };
+      });
+      const pctT = s25T > 0 ? ((c26T - s25T) / s25T) * 100 : 0;
+      const pctN = s25N > 0 ? ((c26N - s25N) / s25N) * 100 : 0;
+      const sTot = s25T + s25N, cTot = c26T + c26N;
+      const pctTot = sTot > 0 ? ((cTot - sTot) / sTot) * 100 : 0;
+      return { rows, f25T, f25N, f25Tot: f25T+f25N, c26T, c26N, cTot, s25T, s25N, sTot, pctT, pctN, pctTot };
+    }
+
+    function renderKPI() {
+      const st = shipTotals();
+      const ds = dailyStats();
+      const day = state.daily.find(d => d.key === state.dateKey) || state.daily[0];
+      document.getElementById("badge-date").textContent = day.label;
+      document.getElementById("lbl-date-active").textContent = day.label;
+      document.getElementById("kpi-kapal").textContent = st.rows.length;
+      document.getElementById("inp-call-quick").value = state.meta.totalCall;
+      document.getElementById("kpi-turun").textContent = fmtInt(st.tur);
+      document.getElementById("kpi-naik").textContent = fmtInt(st.naik);
+      document.getElementById("kpi-turun-cum").textContent = fmtInt(ds.c26T);
+      document.getElementById("kpi-naik-cum").textContent = fmtInt(ds.c26N);
+      document.getElementById("lbl-count").textContent = st.rows.length;
+
+      const dnCnt = st.rows.filter(r => (r.kategori || "DN") === "DN").length;
+      const lnCnt = st.rows.filter(r => r.kategori === "LN").length;
+      document.getElementById("badge-dn-count").textContent = `${dnCnt} kapal (tanggal ini)`;
+      document.getElementById("badge-ln-count").textContent = `${lnCnt} kapal (tanggal ini)`;
+
+      const saved = isDateSaved(state.dateKey);
+      const badge = document.getElementById("save-status-badge");
+      if (saved) {
+        badge.className = "ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800";
+        badge.textContent = `✅ Tersimpan Permanen (${state.savedByDate[state.dateKey].length} Kapal)`;
+      } else if (st.rows.length > 0) {
+        badge.className = "ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800";
+        badge.textContent = `⏳ Draft Belum Disimpan — Klik "Simpan Data Tanggal Ini"`;
+      } else {
+        badge.className = "ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-600";
+        badge.textContent = "Kosong";
+      }
+
+      document.getElementById("saved-dates-pills").innerHTML = DATES.map(d => {
+        const isSav = isDateSaved(d.key);
+        const isCur = d.key === state.dateKey;
+        const cls = isSav
+          ? (isCur ? "bg-emerald-600 text-white ring-2 ring-slate-900" : "bg-emerald-100 text-emerald-800 border border-emerald-300")
+          : (isCur ? "bg-sky-600 text-white ring-2 ring-slate-900" : "bg-white text-slate-500 border border-slate-200");
+        return `<button type="button" onclick="selectDatePill('${d.key}')" class="px-2 py-0.5 rounded text-[10px] font-bold transition ${cls}">${d.key}${isSav ? " ✅" : ""}</button>`;
+      }).join("");
+
+      let cW = 0, c3 = 0, cOther = 0;
+      st.rows.forEach(s => {
+        if (s.pelabuhan === "WAISAI") cW++;
+        else if (s.pelabuhan === "PELABUHAN 300") c3++;
+        else cOther++;
+      });
+      document.getElementById("port-breakdown").innerHTML = `
+        <div class="flex justify-between bg-white px-2.5 py-1.5 rounded border"><span>WAISAI</span><strong>${cW}</strong></div>
+        <div class="flex justify-between bg-white px-2.5 py-1.5 rounded border"><span>PELABUHAN 300</span><strong>${c3}</strong></div>
+        ${cOther > 0 ? `<div class="col-span-2 flex justify-between bg-amber-50 px-2.5 py-1 rounded border"><span>TERMINAL LAIN</span><strong>${cOther}</strong></div>` : ""}
+      `;
+    }
+
+    function renderShipsTable() {
+      const f = document.getElementById("filter-port").value;
+      const tbody = document.getElementById("ships-tbody");
+      const list = getActiveShips().filter(s => f === "ALL" || (matchWaisaiOr300(s.pelabuhan) || s.pelabuhan) === f);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="15" class="p-6 text-center text-slate-400 font-semibold">Tidak ada data kapal penumpang pada tanggal ${state.dateKey}. Upload file Excel LK3 Dalam Negeri / Luar Negeri di atas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((s, n) => `
+        <tr>
+          <td class="p-1.5 font-bold">${n+1}</td>
+          <td class="p-1 text-center">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${s.kategori==='LN'?'bg-indigo-100 text-indigo-800':'bg-sky-100 text-sky-800'}">${s.kategori||'DN'}</span>
+          </td>
+          <td class="p-1"><input class="w-36 border rounded px-1 py-0.5 font-semibold" value="${s.nama}" onchange="editShip(${s._idx},'nama',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-28 border rounded px-1 py-0.5" value="${s.jenis||"-"}" onchange="editShip(${s._idx},'jenis',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-40 border rounded px-1 py-0.5" value="${s.perusahaan}" onchange="editShip(${s._idx},'perusahaan',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input type="number" class="w-14 border rounded px-1 py-0.5 text-right" value="${s.gt}" onchange="editShip(${s._idx},'gt',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input type="number" class="w-16 border rounded px-1 py-0.5 text-right font-bold text-sky-700 bg-sky-50" value="${s.kapasitas||0}" onchange="editShip(${s._idx},'kapasitas',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-24 border rounded px-1 py-0.5" value="${s.asal}" onchange="editShip(${s._idx},'asal',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-28 border rounded px-1 py-0.5" value="${s.tiba}" onchange="editShip(${s._idx},'tiba',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-24 border rounded px-1 py-0.5" value="${s.tujuan}" onchange="editShip(${s._idx},'tujuan',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input class="w-28 border rounded px-1 py-0.5" value="${s.berangkat}" onchange="editShip(${s._idx},'berangkat',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input type="number" class="w-14 border rounded px-1 py-0.5 text-right" value="${s.lanjutan}" onchange="editShip(${s._idx},'lanjutan',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input type="number" class="w-14 border rounded px-1 py-0.5 text-right font-bold text-emerald-700" value="${s.turun}" onchange="editShip(${s._idx},'turun',this.value,'${s._src}')"/></td>
+          <td class="p-1"><input type="number" class="w-14 border rounded px-1 py-0.5 text-right font-bold text-amber-700" value="${s.naik}" onchange="editShip(${s._idx},'naik',this.value,'${s._src}')"/></td>
+          <td class="p-1 text-center"><button type="button" onclick="delShip(${s._idx},'${s._src}')" class="text-rose-600 font-bold">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderBgPreview() {
+      const box = document.getElementById("bg-preview-box");
+      const bg = getEffectiveBg();
+      document.getElementById("chk-bg-backdrop").checked = state.bgBackdrop === true;
+      if (bg) {
+        box.innerHTML = `<img src="${bg}" class="w-full h-full object-cover" alt="Background Posko" />`;
+      } else {
+        box.innerHTML = `<span class="px-3 text-center">Belum ada gambar background (simpan file bg-posko.png di GitHub atau unggah di kiri)</span>`;
+      }
+    }
+
+    function renderBmkgPreviewThumbs() {
+      const box = document.getElementById("bmkg-preview-thumbs");
+      const pages = state.bmkg.pdfPages || [];
+      if (!pages.length) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      document.getElementById("bmkg-upload-info").textContent = `✅ Dokumen BMKG terpasang (${pages.length} halaman) — digabung dalam 1 Slide 6.`;
+      document.getElementById("bmkg-thumbs-grid").innerHTML = pages.map((p, idx) => `
+        <div class="border rounded-lg p-1.5 bg-slate-50 text-center">
+          <img src="${p.dataUrl}" class="w-full h-24 object-contain bg-white rounded border" alt="${p.label}" />
+          <div class="text-[10px] font-bold text-slate-600 mt-1 truncate">${p.label || 'Halaman ' + (idx+1)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTideEditor() {
+      const lbls = state.bmkg.tideLabels || ["29 Des", "30 Des", "31 Des"];
+      document.getElementById("ed-tide-lbl1").value = lbls[0];
+      document.getElementById("ed-tide-lbl2").value = lbls[1];
+      document.getElementById("ed-tide-lbl3").value = lbls[2];
+      document.getElementById("th-tide-1").textContent = lbls[0] + " (m)";
+      document.getElementById("th-tide-2").textContent = lbls[1] + " (m)";
+      document.getElementById("th-tide-3").textContent = lbls[2] + " (m)";
+
+      document.getElementById("ed-tide-tbody").innerHTML = Array.from({ length: 24 }, (_, i) => `
+        <tr>
+          <td class="p-1 font-bold">${String(i+1).padStart(2,"0")}:00</td>
+          <td class="p-1"><input type="number" step="0.1" class="w-16 border rounded px-1 text-center" value="${state.bmkg.tide1[i]}" onchange="state.bmkg.tide1[${i}]=parseFloat(this.value)||0; saveState();"/></td>
+          <td class="p-1"><input type="number" step="0.1" class="w-16 border rounded px-1 text-center" value="${state.bmkg.tide2[i]}" onchange="state.bmkg.tide2[${i}]=parseFloat(this.value)||0; saveState();"/></td>
+          <td class="p-1"><input type="number" step="0.1" class="w-16 border rounded px-1 text-center" value="${state.bmkg.tide3[i]}" onchange="state.bmkg.tide3[${i}]=parseFloat(this.value)||0; saveState();"/></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDashboard() {
+      applyAutoPeakIfEnabled();
+      renderKPI();
+      renderShipsTable();
+      renderBgPreview();
+      renderBmkgPreviewThumbs();
+      renderTideEditor();
+      document.getElementById("chk-auto-peak").checked = state.meta.autoPeak !== false;
+      document.getElementById("ed-call").value = state.meta.totalCall;
+      document.getElementById("ed-lanj").value = state.meta.lanjutanCum;
+      document.getElementById("ed-mudik").value = state.meta.mudikTitle;
+      document.getElementById("ed-mudik-t").value = state.meta.mudikTurun;
+      document.getElementById("ed-mudik-n").value = state.meta.mudikNaik;
+      document.getElementById("ed-balik").value = state.meta.balikTitle;
+      document.getElementById("ed-balik-t").value = state.meta.balikTurun || 0;
+      document.getElementById("ed-balik-n").value = state.meta.balikNaik || 0;
+      document.getElementById("ed-sinoptik").value = state.bmkg.sinoptik;
+      document.getElementById("ed-warning").value = state.bmkg.warning;
+
+      document.getElementById("ed-daily-tbody").innerHTML = state.daily.map((d, i) => `
+        <tr>
+          <td class="p-1 font-bold">${d.key}</td>
+          <td class="p-1"><input type="number" class="w-20 border rounded px-1 text-right" value="${d.t25}" onchange="state.daily[${i}].t25=Number(this.value)||0; saveState();"/></td>
+          <td class="p-1"><input type="number" class="w-20 border rounded px-1 text-right" value="${d.n25}" onchange="state.daily[${i}].n25=Number(this.value)||0; saveState();"/></td>
+          <td class="p-1"><input type="number" class="w-20 border rounded px-1 text-right font-bold text-emerald-700" placeholder="-" value="${d.t26??''}" onchange="state.daily[${i}].t26=this.value===''?null:Number(this.value); saveState();"/></td>
+          <td class="p-1"><input type="number" class="w-20 border rounded px-1 text-right font-bold text-amber-700" placeholder="-" value="${d.n26??''}" onchange="state.daily[${i}].n26=this.value===''?null:Number(this.value); saveState();"/></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("ed-photos-grid").innerHTML = state.photos.slice(0, 3).map((p, i) => `
+        <div class="border rounded-xl p-3 bg-slate-50 space-y-2 text-xs">
+          <div class="font-bold">Foto Dokumentasi #${i+1}</div>
+          <div class="h-32 bg-slate-200 rounded flex items-center justify-center overflow-hidden">
+            ${p.dataUrl ? `<img src="${p.dataUrl}" class="w-full h-full object-cover"/>` : `<span class="text-slate-500">Belum ada foto</span>`}
+          </div>
+          <input type="text" value="${p.title}" class="w-full border rounded px-2 py-1" onchange="state.photos[${i}].title=this.value; saveState();"/>
+          <input type="file" accept="image/*" onchange="uploadPhoto(event,${i})" class="w-full"/>
+        </div>
+      `).join("");
+    }
+
+    function getBufferBySrc(src) {
+      if (src === "SAVED") return state.savedByDate[state.dateKey];
+      if (src === "LN") return state.uploadBufferLN;
+      return state.uploadBufferDN;
+    }
+
+    function editShip(i, field, val, src) {
+      const targetArr = getBufferBySrc(src);
+      if (!targetArr || !targetArr[i]) return;
+      targetArr[i][field] = ["gt","kapasitas","lanjutan","turun","naik"].includes(field) ? (Number(val)||0) : val;
+      if (field === "tiba") targetArr[i].tibaDMY = extractDMY(null, val);
+      if (field === "berangkat") targetArr[i].berangkatDMY = extractDMY(null, val);
+      if (src === "SAVED") syncSavedToCumulative();
+      applyAutoPeakIfEnabled();
+      saveState(); renderKPI();
+    }
+
+    function addShipRow() {
+      const f = document.getElementById("filter-port").value;
+      const t = DATES.find(x => x.key === state.dateKey) || DATES[0];
+      const pad = (n) => String(n).padStart(2, "0");
+      const dStr = `${pad(t.d)}/${pad(t.m)}/${t.y} 08:00`;
+      const newRow = {
+        _manual: true, kategori: "DN",
+        pelabuhan: f === "ALL" ? document.getElementById("select-default-port").value : f,
+        nama:"KM. BARU", jenis:"PASSENGER", perusahaan:"PT. PELNI", gt:100, kapasitas:100,
+        asal:"SORONG", tiba:dStr, tibaDMY:{d:t.d,m:t.m,y:t.y},
+        tujuan:"WAISAI", berangkat:dStr, berangkatDMY:{d:t.d,m:t.m,y:t.y},
+        lanjutan:0, turun:0, naik:0
+      };
+      if (isDateSaved(state.dateKey)) {
+        state.savedByDate[state.dateKey].push(newRow);
+        syncSavedToCumulative();
+      } else {
+        state.uploadBufferDN.push(newRow);
+      }
+      saveState(); renderDashboard();
+    }
+
+    function delShip(i, src) {
+      const targetArr = getBufferBySrc(src);
+      if (!targetArr) return;
+      targetArr.splice(i, 1);
+      if (src === "SAVED") syncSavedToCumulative();
+      saveState(); renderDashboard();
+    }
+
+    function resetAll() {
+      localStorage.removeItem(KEY);
+      state = defaultState();
+      rawTablesDN = [];
+      rawTablesLN = [];
+      document.getElementById("upload-status-box").classList.add("hidden");
+      initDateSelect();
+      renderDashboard();
+      toast("↺ Semua data 26/27 direset. Data pembanding 25/26 tetap terpasang.");
+    }
+
+    function saveMeta(manualPeakEdit = false) {
+      if (manualPeakEdit) {
+        state.meta.autoPeak = false;
+        document.getElementById("chk-auto-peak").checked = false;
+      }
+      state.meta.totalCall = Number(document.getElementById("ed-call").value)||0;
+      state.meta.lanjutanCum = Number(document.getElementById("ed-lanj").value)||0;
+      state.meta.mudikTitle = document.getElementById("ed-mudik").value;
+      state.meta.mudikTurun = Number(document.getElementById("ed-mudik-t").value)||0;
+      state.meta.mudikNaik = Number(document.getElementById("ed-mudik-n").value)||0;
+      state.meta.balikTitle = document.getElementById("ed-balik").value;
+      state.meta.balikTurun = Number(document.getElementById("ed-balik-t").value)||0;
+      state.meta.balikNaik = Number(document.getElementById("ed-balik-n").value)||0;
+      saveState(); renderKPI();
+    }
+
+    function handleBgUpload(e) {
+      const f = e.target.files[0];
+      if (f) processBgFile(f);
+      e.target.value = "";
+    }
+    function handleBgDrop(e, el) {
+      e.preventDefault(); el.classList.remove("ring-2", "ring-sky-500", "scale-[1.01]");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) processBgFile(e.dataTransfer.files[0]);
+    }
+    function processBgFile(file) {
+      const r = new FileReader();
+      r.onload = ev => {
+        state.bgImg = ev.target.result;
+        saveState();
+        renderBgPreview();
+        if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+        toast("✅ Background Slide 1 & Slide 8 berhasil dipasang!");
+      };
+      r.readAsDataURL(file);
+    }
+    function clearBgCover() {
+      state.bgImg = null;
+      saveState();
+      renderBgPreview();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+      toast("🗑 Background kustom dihapus.");
+    }
+
+    function handleDragOver(e, el) { e.preventDefault(); el.classList.add("ring-2", "ring-sky-500", "scale-[1.01]"); }
+    function handleDragLeave(e, el) { e.preventDefault(); el.classList.remove("ring-2", "ring-sky-500", "scale-[1.01]"); }
+    function handleDrop(e, el, cat) {
+      e.preventDefault(); el.classList.remove("ring-2", "ring-sky-500", "scale-[1.01]");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processUploadedFiles(Array.from(e.dataTransfer.files), cat);
+      }
+    }
+    function handleBmkgDrop(e, el) {
+      e.preventDefault(); el.classList.remove("ring-2", "ring-sky-500", "scale-[1.01]");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processBmkgFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleBmkgUpload(e) {
+      const f = e.target.files[0];
+      if (f) processBmkgFile(f);
+      e.target.value = "";
+    }
+
+    function clearBmkgDoc() {
+      state.bmkg.pdfPages = [];
+      saveState();
+      renderBmkgPreviewThumbs();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+      toast("🗑 Dokumen BMKG direset ke tampilan default.");
+    }
+
+    async function processBmkgFile(file) {
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        if (typeof pdfjsLib === "undefined") return toast("⚠️ Library PDF.js belum termuat. Periksa koneksi internet.");
+        toast("⏳ Membaca halaman PDF BMKG...");
+        try {
+          const buf = await file.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+          const pages = [];
+          let fullText = "";
+
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            const page = await pdfDoc.getPage(p);
+            const viewport = page.getViewport({ scale: 1.8 });
+            const canvas = document.createElement("canvas");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+
+            const txtContent = await page.getTextContent();
+            const pageTxt = txtContent.items.map(it => it.str).join(" ");
+            fullText += " " + pageTxt;
+
+            const berlakuMatch = pageTxt.match(/Berlaku\s+(.+?WIT)/i);
+            const lbl = berlakuMatch ? `Hal ${p}: Berlaku ${berlakuMatch[1]}` : `${file.name} (Hal. ${p})`;
+            pages.push({ label: lbl, dataUrl: canvas.toDataURL("image/jpeg", 0.90) });
+          }
+
+          state.bmkg.pdfPages = pages;
+
+          const wilayahM = fullText.match(/Perairan\s+[A-Za-z\s]+?(?=No\.|Berlaku|$)/i);
+          const berlakuAll = fullText.match(/Berlaku\s+([0-9]+\s+[A-Za-z]+\s+\d{4}.+?WIT)/i);
+          const waveNums = [];
+          const waveSec = fullText.match(/Tinggi Gelombang Signifikan\s*\(m\)\s*([0-9.\s]+)/gi);
+          if (waveSec) {
+            waveSec.forEach(sec => {
+              const nums = sec.match(/\d+\.\d+/g);
+              if (nums) nums.forEach(n => waveNums.push(parseFloat(n)));
+            });
+          }
+          const gustNums = [];
+          const gustSec = fullText.match(/Wind Gust\s*\(knot\)\s*([0-9\s]+)/gi);
+          if (gustSec) {
+            gustSec.forEach(sec => {
+              const nums = sec.match(/\d+/g);
+              if (nums) nums.forEach(n => gustNums.push(parseInt(n, 10)));
+            });
+          }
+
+          const wilTxt = wilayahM ? wilayahM[0].trim() : "Perairan Raja Ampat Sorong";
+          const berTxt = berlakuAll ? `Berlaku ${berlakuAll[1].trim()}` : "";
+          const gustTxt = gustNums.length ? ` Wind Gust ${Math.min(...gustNums)} - ${Math.max(...gustNums)} knot.` : "";
+          state.bmkg.sinoptik = `Prakiraan Cuaca Maritim ${wilTxt} (${berTxt}).${gustTxt}`.trim();
+
+          if (waveNums.length) {
+            const minW = Math.min(...waveNums).toFixed(2);
+            const maxW = Math.max(...waveNums).toFixed(2);
+            const kat = maxW >= 2.5 ? "Tinggi" : (maxW >= 1.25 ? "Sedang" : "Rendah");
+            state.bmkg.warning = `Waspada Tinggi Gelombang Signifikan ${minW} - ${maxW} m (Kategori ${kat}) di ${wilTxt}.`;
+          }
+
+          saveState();
+          renderDashboard();
+          if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+          toast(`✅ PDF BMKG (${pages.length} halaman) digabung ke 1 Slide 6!`);
+        } catch (err) {
+          console.error(err);
+          toast("❌ Gagal membaca file PDF BMKG.");
+        }
+      } else {
+        const r = new FileReader();
+        r.onload = ev => {
+          state.bmkg.pdfPages = [{ label: file.name, dataUrl: ev.target.result }];
+          saveState();
+          renderDashboard();
+          if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+          toast("✅ Gambar BMKG berhasil dimuat ke sisi kanan Slide 6!");
+        };
+        r.readAsDataURL(file);
+      }
+    }
+
+    function uploadPhoto(e, i) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { state.photos[i].dataUrl = ev.target.result; saveState(); renderDashboard(); toast(`✅ Foto #${i+1} disimpan.`); }; r.readAsDataURL(f);
+    }
+
+    function extractTables(rawMat, fmtMat, sheetName, fallbackPort) {
+      const isMainHeader = (row) => {
+        if (!Array.isArray(row)) return false;
+        const norms = row.map(c => norm(c));
+        const hasKapal = norms.some(n => n === "kapal" || n === "namakapal" || n === "vessel");
+        const hasCompanion = norms.some(n => ["perusahaan","jeniskapal","ukuran","draft","tiba","berangkat","tolak","sandar","gt","bongkar","muat"].includes(n));
+        return hasKapal && hasCompanion;
+      };
+
+      const tables = [];
+      let r = 0;
+      while (r < rawMat.length) {
+        if (isMainHeader(rawMat[r])) {
+          const rA = rawMat[r] || [];
+          const rB = rawMat[r + 1] || [];
+          const subKeys = ["dwt","gt","loa","max","depan","belakang","tengah","dari","ke","tanggal","tgl","turun","naik","lanjutan","bongkar","muat","orang","unit","ton","m3","komoditi","jenis","r2","r4"];
+          const hasSub = rB.some(c => subKeys.some(k => norm(c).includes(k))) && !isMainHeader(rB);
+
+          let lastGroup = "";
+          const headers = [];
+          const maxLen = Math.max(rA.length, hasSub ? rB.length : 0);
+          for (let col = 0; col < maxLen; col++) {
+            const sa = String(rA[col] || "").trim();
+            if (sa) lastGroup = sa;
+            const sb = hasSub ? String(rB[col] || "").trim() : "";
+            const h = sa ? (sb ? `${sa} ${sb}` : sa) : (sb ? `${lastGroup} ${sb}` : `COL_${col+1}`);
+            headers.push(h);
+          }
+
+          const startData = hasSub ? r + 2 : r + 1;
+          const dataRows = [];
+          for (let j = startData; j < rawMat.length; j++) {
+            if (isMainHeader(rawMat[j])) { r = j - 1; break; }
+            const rawRow = rawMat[j] || [];
+            const fmtRow = fmtMat[j] || rawRow;
+            if (rawRow.some(c => String(c || "").trim() !== "")) {
+              dataRows.push({ rawRow, fmtRow, portHint: matchWaisaiOr300(sheetName) || fallbackPort });
+            }
+            if (j === rawMat.length - 1) r = j;
+          }
+          tables.push({ sheetName, headers, dataRows });
+        }
+        r++;
+      }
+      return tables;
+    }
+
+    function autoDetectMapping(headers) {
+      const findBest = (exacts, partials, excl = []) => {
+        for (const e of exacts) {
+          const i = headers.findIndex(h => norm(h) === e && !excl.some(ex => norm(h).includes(ex)));
+          if (i !== -1) return i;
+        }
+        for (const p of partials) {
+          const i = headers.findIndex(h => norm(h).includes(p) && !excl.some(ex => norm(h).includes(ex)));
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+
+      const nonPnpExcl = ["komoditi","ton","m3","unit","r2","r4","bus","truk","alatberat","hewan","kendaraan","kontainer","factor","lf"];
+      return {
+        port: findBest(["tolak","pelabuhantolak","sandar","terminal","dermaga"], ["tolak","sandar","terminal","dermaga","wilker"], ["asal","tujuan","dari","ke","singgah"]),
+        nama: findBest(["kapal","namakapal","vessel"], ["namakapal","vessel"], ["jenis","pemilik","status","bendera","ukuran","tb"]),
+        jenis: findBest(["jeniskapal","jenis"], ["jeniskapal"], ["bongkar","muat","barang","komoditi"]),
+        perusahaan: findBest(["perusahaan","keagenan","agen"], ["perusahaan","keagenan","agen"], ["pemilik","status"]),
+        gt: findBest(["ukurangt","gt","grt"], ["ukurangt","grt","brt"], ["dwt","loa","draft","ketinggian","tb","kapasitas"]),
+        kapasitas: findBest(["kapasitaspenumpang","kappnp","kapasitaspnp","kapasitas"], ["kapasitaspenumpang","kapasitas"], ["gt","dwt","loa"]),
+        asal: findBest(["tibadari","datangdari","pelabuhanasal","asal","dari"], ["tibadari","datangdari","pelabuhanasal","asal"], ["berangkat","tujuan","tanggal","tgl"]),
+        tiba: findBest(["tibatanggal","tibatgl","tgltiba","tiba"], ["tibatanggal","tibatgl","tgltiba"], ["dari","asal","berangkat"]),
+        tujuan: findBest(["berangkatke","tujuanke","pelabuhantujuan","tujuan","ke"], ["berangkatke","tujuanke","pelabuhantujuan","tujuan"], ["tiba","asal","tanggal","tgl"]),
+        berangkat: findBest(["berangkattanggal","berangkattgl","tglberangkat","berangkat"], ["berangkattanggal","berangkattgl","tglberangkat"], ["ke","tujuan","tiba"]),
+        lanj: findBest(["penumpanglanjutan","lanjutanorang","pnplanjutan","lanjutan"], ["lanjutan","transit"], nonPnpExcl),
+        turun: findBest(["bongkarorang","penumpangturun","penumpangbongkar","pnpturun","pnpbongkar","turunorang"], ["bongkarorang","penumpangturun","penumpangbongkar","pnpturun","pnpbongkar","debarkasi","turun"], nonPnpExcl),
+        naik: findBest(["muatorang","penumpangnaik","penumpangmuat","pnpnaik","pnpmuat","naikorang"], ["muatorang","penumpangnaik","penumpangmuat","pnpnaik","pnpmuat","embarkasi","naik"], nonPnpExcl)
+      };
+    }
+
+    function mapTablesToAllShips(tables, customMap = null, kategori = "DN") {
+      const out = [];
+      tables.forEach(tbl => {
+        const m = customMap || autoDetectMapping(tbl.headers);
+        if (m.nama === -1) return;
+        tbl.dataRows.forEach(({ rawRow, fmtRow, portHint }) => {
+          const nama = String(fmtRow[m.nama] ?? "").trim().toUpperCase();
+          if (!nama || nama.includes("JUMLAH") || nama.includes("TOTAL") || nama === "-") return;
+
+          const num = (idx) => {
+            if (idx === -1) return 0;
+            const v = rawRow[idx];
+            if (typeof v === "number") return Math.round(v);
+            return Number(String(v ?? 0).replace(/,/g, ".").replace(/[^\d.-]/g, "")) || 0;
+          };
+          const str = (idx) => idx === -1 ? "-" : (String(fmtRow[idx] ?? "-").trim() || "-");
+
+          const perusahaan = str(m.perusahaan).toUpperCase();
+          const gt = num(m.gt);
+          const kapasitas = num(m.kapasitas);
+          const asal = str(m.asal).toUpperCase();
+          const tujuan = str(m.tujuan).toUpperCase();
+          if (perusahaan === "-" && gt === 0 && asal === "-" && tujuan === "-") return;
+
+          const rawPort = m.port !== -1 ? str(m.port) : portHint;
+          const pelabuhan = rawPort !== "-" ? rawPort.toUpperCase() : portHint;
+
+          out.push({
+            kategori,
+            pelabuhan, nama, jenis: str(m.jenis).toUpperCase(), perusahaan, gt, kapasitas,
+            asal, tiba: str(m.tiba), tibaDMY: m.tiba !== -1 ? extractDMY(rawRow[m.tiba], fmtRow[m.tiba]) : null,
+            tujuan, berangkat: str(m.berangkat), berangkatDMY: m.berangkat !== -1 ? extractDMY(rawRow[m.berangkat], fmtRow[m.berangkat]) : null,
+            lanjutan: num(m.lanj), turun: num(m.turun), naik: num(m.naik)
+          });
+        });
+      });
+      return out;
+    }
+
+    function buildMapperUI(tables) {
+      if (!tables.length) return;
+      const headers = tables[0].headers;
+      const m = autoDetectMapping(headers);
+      const fields = [
+        ["port", "Pelabuhan (Tolak/Sandar)"], ["nama", "Nama Kapal"], ["jenis", "Jenis Kapal"],
+        ["perusahaan", "Perusahaan"], ["gt", "Ukuran GT"], ["kapasitas", "Kapasitas Penumpang"],
+        ["asal", "Asal (Tiba Dari)"], ["tiba", "Tiba Tanggal"],
+        ["tujuan", "Tujuan (Berangkat Ke)"], ["berangkat", "Berangkat Tanggal"],
+        ["lanj", "Penumpang Lanjutan"], ["turun", "Penumpang Turun (Bongkar Org)"], ["naik", "Penumpang Naik (Muat Org)"]
+      ];
+      document.getElementById("col-mapper-grid").innerHTML = fields.map(([key, label]) => `
+        <div>
+          <label class="font-bold block mb-0.5">${label}</label>
+          <select data-map="${key}" onchange="reprocessRawTables(true, lastUploadedCat)" class="w-full border rounded px-1 py-1 bg-white">
+            <option value="-1">(Tidak Ada)</option>
+            ${headers.map((h, idx) => `<option value="${idx}" ${m[key]===idx?"selected":""}>${h}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function onFilterChanged() {
+      saveState();
+      renderDashboard();
+      if (!document.getElementById("tab-preview").classList.contains("hidden")) renderSlides();
+    }
+
+    function reprocessRawTables(useCustomMap = false, cat = "DN") {
+      const tables = cat === "LN" ? rawTablesLN : rawTablesDN;
+      if (!tables.length) return;
+
+      let customMap = null;
+      if (useCustomMap) {
+        customMap = {};
+        document.querySelectorAll("[data-map]").forEach(sel => {
+          customMap[sel.getAttribute("data-map")] = Number(sel.value);
+        });
+      }
+      const mapped = mapTablesToAllShips(tables, customMap, cat);
+
+      if (cat === "LN") state.uploadBufferLN = mapped;
+      else state.uploadBufferDN = mapped;
+
+      if (isDateSaved(state.dateKey)) {
+        const existingOther = state.savedByDate[state.dateKey].filter(s => (s.kategori || "DN") !== cat);
+        if (cat === "DN") state.uploadBufferLN = existingOther;
+        else state.uploadBufferDN = existingOther;
+        delete state.savedByDate[state.dateKey];
+        const dayRow = state.daily.find(d => d.key === state.dateKey);
+        if (dayRow) { dayRow.t26 = null; dayRow.n26 = null; }
+        syncSavedToCumulative();
+      }
+
+      saveState();
+      renderDashboard();
+
+      const activeCount = getActiveShips().length;
+      const labelCat = cat === "LN" ? "LK3 Luar Negeri" : "LK3 Dalam Negeri";
+      document.getElementById("upload-status-box").classList.remove("hidden");
+      document.getElementById("upload-status-text").textContent =
+        `📂 ${labelCat} berhasil dimuat. Total gabungan ${activeCount} kapal untuk ${state.dateKey}. Klik "💾 Simpan Data Tanggal Ini"!`;
+      toast(`📂 ${labelCat} dimuat (${activeCount} kapal gabungan pada ${state.dateKey}). Klik Simpan!`);
+    }
+
+    async function processUploadedFiles(files, cat) {
+      if (!files.length) return;
+      if (typeof XLSX === "undefined") return toast("⚠️ Library Excel gagal dimuat. Cek koneksi internet.");
+
+      const fallbackPort = document.getElementById("select-default-port").value;
+      const parsedTables = [];
+
+      for (const f of files) {
+        const buf = await f.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: "array", cellDates: false });
+        const filePort = matchWaisaiOr300(f.name) || fallbackPort;
+        wb.SheetNames.forEach(sName => {
+          const sh = wb.Sheets[sName];
+          const rawMat = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "", raw: true });
+          const fmtMat = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "", raw: false });
+          const found = extractTables(rawMat, fmtMat, sName, filePort);
+          if (found.length) parsedTables.push(...found);
+        });
+      }
+
+      if (!parsedTables.length) {
+        toast("⚠️ Tabel LK3 tidak ditemukan pada file.");
+        return;
+      }
+
+      lastUploadedCat = cat;
+      if (cat === "LN") rawTablesLN = parsedTables;
+      else rawTablesDN = parsedTables;
+
+      buildMapperUI(parsedTables);
+      reprocessRawTables(false, cat);
+    }
+
+    function handleFileUpload(e, cat) {
+      const files = Array.from(e.target.files || []);
+      processUploadedFiles(files, cat);
+      e.target.value = "";
+    }
+
+    async function import2025Baseline(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || typeof XLSX === "undefined") return;
+      const tables25 = [];
+      for (const f of files) {
+        const buf = await f.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: "array", cellDates: false });
+        wb.SheetNames.forEach(sName => {
+          const sh = wb.Sheets[sName];
+          const rawMat = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "", raw: true });
+          const fmtMat = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "", raw: false });
+          tables25.push(...extractTables(rawMat, fmtMat, sName, "WAISAI"));
+        });
+      }
+      const ships25 = mapTablesToAllShips(tables25, null, "DN");
+      const filterPortOn = document.getElementById("chk-filter-port").checked;
+      state.daily.forEach(d => { d.t25 = 0; d.n25 = 0; });
+      ships25.forEach(s => {
+        if (filterPortOn && !matchWaisaiOr300(s.pelabuhan)) return;
+        const ref = s.berangkatDMY || s.tibaDMY;
+        if (!ref) return;
+        const target = DATES.find(x => x.d === ref.d && x.m === ref.m);
+        if (!target) return;
+        const row = state.daily.find(d => d.key === target.key);
+        if (row) { row.t25 += s.turun; row.n25 += s.naik; }
+      });
+      saveState();
+      renderDashboard();
+      toast(`✅ Pembanding 2025/2026 diperbarui dari ${ships25.length} baris LK3.`);
+      e.target.value = "";
+    }
+
+    function downloadTemplate() {
+      if (typeof XLSX === "undefined") return toast("⚠️ Library Excel belum termuat.");
+      const wb = XLSX.utils.book_new();
+      const rows = [
+        { "NO":1, "TOLAK":"TERMINAL UMUM WAISAI", "KAPAL":"EXPRESS BAHARI 88 B", "JENIS KAPAL":"PASSENGER", "PERUSAHAAN":"PT. BELIBIS PAPUA MANDIRI", "GT":300, "KAPASITAS PENUMPANG":400, "TIBA DARI":"SORONG", "TIBA TANGGAL":"18/12/2026 11:00", "BERANGKAT KE":"SORONG", "BERANGKAT TANGGAL":"18/12/2026 14:00", "PENUMPANG LANJUTAN":0, "BONGKAR ORANG":233, "MUAT ORANG":311 },
+        { "NO":2, "TOLAK":"PELABUHAN 300", "KAPAL":"KM. BARANG + ORANG", "JENIS KAPAL":"CARGO", "PERUSAHAAN":"PT. PELAYARAN", "GT":350, "KAPASITAS PENUMPANG":50, "TIBA DARI":"SORONG", "TIBA TANGGAL":"18/12/2026 08:00", "BERANGKAT KE":"SORONG", "BERANGKAT TANGGAL":"18/12/2026 17:00", "PENUMPANG LANJUTAN":0, "BONGKAR ORANG":29, "MUAT ORANG":7 }
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "LK3 Report");
+      XLSX.writeFile(wb, `Template_LK3_Waisai_Pel300_${state.dateKey}.xlsx`);
+    }
+
+    // SISI KIRI SLIDE 6: Grafik & Tabel Pasang Surut + Sinoptik/Warning
+    function buildSlide6LeftHTML() {
+      const lbls = state.bmkg.tideLabels || ["29 Des", "30 Des", "31 Des"];
+      const t1 = state.bmkg.tide1, t2 = state.bmkg.tide2, t3 = state.bmkg.tide3;
+      const tideRows = Array.from({ length: 12 }, (_, i) => {
+        const j = i + 12;
+        return `
+          <tr class="${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+            <td class="font-bold bg-sky-50">${String(i+1).padStart(2,'0')}</td>
+            <td>${t1[i].toFixed(1)}</td><td>${t2[i].toFixed(1)}</td><td>${t3[i].toFixed(1)}</td>
+            <td class="font-bold bg-sky-50">${String(j+1).padStart(2,'0')}</td>
+            <td>${t1[j].toFixed(1)}</td><td>${t2[j].toFixed(1)}</td><td>${t3[j].toFixed(1)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="col-span-5 border rounded-xl p-2.5 bg-white flex flex-col justify-between shadow-sm min-h-0">
+          <div>
+            <div class="text-center text-[10px] font-black text-sky-900 mb-1 leading-normal">
+              PRAKIRAAN PASANG SURUT PERAIRAN WAISAI &amp; RAJA AMPAT
+            </div>
+            <div class="h-[160px] w-full"><canvas id="s6-chart-single"></canvas></div>
+          </div>
+
+          <div class="my-1 rounded border border-slate-300 bg-white">
+            <table class="tbl-pasut w-full border-collapse">
+              <thead>
+                <tr class="bg-sky-800 text-white font-black">
+                  <th>JAM</th><th>${lbls[0]}</th><th>${lbls[1]}</th><th>${lbls[2]}</th>
+                  <th>JAM</th><th>${lbls[0]}</th><th>${lbls[1]}</th><th>${lbls[2]}</th>
+                </tr>
+              </thead>
+              <tbody>${tideRows}</tbody>
+            </table>
+          </div>
+
+          <div class="space-y-1 text-[8px]">
+            <div class="border bg-sky-50/70 px-2 py-1 rounded leading-snug"><strong>SINOPTIK:</strong> ${state.bmkg.sinoptik}</div>
+            <div class="border border-rose-400 bg-rose-50 px-2 py-1 rounded font-bold text-rose-800 leading-snug">⚠️ ${state.bmkg.warning}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSlide6DefaultRightHTML() {
+      return `
+        <div class="col-span-7 border rounded-xl p-3 bg-white flex flex-col justify-between shadow-sm min-h-0">
+          <div class="text-center space-y-0.5 border-b pb-1.5">
+            <div class="text-[11px] font-black text-slate-900">BMKG • STASIUN METEOROLOGI KELAS I DOMINE EDUARD OSOK - SORONG</div>
+            <div class="text-[10px] font-bold text-sky-800">PRAKIRAAN CUACA MARITIM • PERAIRAN RAJA AMPAT SORONG</div>
+          </div>
+
+          <div class="my-1.5 rounded border border-slate-400">
+            <table class="w-full text-[8.5px] border-collapse text-center">
+              <thead>
+                <tr class="bg-slate-200 font-black">
+                  <th class="border p-1">Tgl / Jam (WIT)</th>
+                  <th class="border p-1">Cuaca</th>
+                  <th class="border p-1">Angin (Knot)</th>
+                  <th class="border p-1">Wind Gust</th>
+                  <th class="border p-1 bg-yellow-300">Gelombang Signifikan (m)</th>
+                  <th class="border p-1">Arus (Knot)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border p-1 font-bold">29 Des (09–15)</td><td class="border p-1">Berawan / Hujan Ringan</td><td class="border p-1">N / NW • 5–7 kt</td><td class="border p-1">15–18 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.30 – 1.70 (Sedang)</td><td class="border p-1">SE / S • 1.12–1.31</td></tr>
+                <tr><td class="border p-1 font-bold">29 Des (16–23)</td><td class="border p-1">Hujan Ringan / Berawan</td><td class="border p-1">NW / N • 5–7 kt</td><td class="border p-1">11–15 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.70 – 1.80 (Sedang)</td><td class="border p-1">S • 1.07–1.23</td></tr>
+                <tr><td class="border p-1 font-bold">30 Des (00–08)</td><td class="border p-1">Hujan Ringan / Petir</td><td class="border p-1">N / NW • 6–7 kt</td><td class="border p-1">12–15 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.70 – 1.80 (Sedang)</td><td class="border p-1">S / SE • 1.03–1.25</td></tr>
+                <tr><td class="border p-1 font-bold">30 Des (09–21)</td><td class="border p-1">Hujan Petir / Ringan</td><td class="border p-1">NW / N • 6–9 kt</td><td class="border p-1">13–18 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.70 – 1.80 (Sedang)</td><td class="border p-1">SE / S • 1.08–1.26</td></tr>
+                <tr><td class="border p-1 font-bold">31 Des (00–21)</td><td class="border p-1">Hujan Ringan / Berawan</td><td class="border p-1">N / NW • 8–9 kt</td><td class="border p-1">15–20 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.80 – 2.10 (Sedang)</td><td class="border p-1">SE / S • 1.02–1.14</td></tr>
+                <tr><td class="border p-1 font-bold">01 Jan (00–09)</td><td class="border p-1">Hujan Ringan / Cerah</td><td class="border p-1">N • 6–9 kt</td><td class="border p-1">16–19 kt</td><td class="border p-1 bg-yellow-200 font-extrabold">1.50 – 1.80 (Sedang)</td><td class="border p-1">SE • 0.96–1.04</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[8.5px] font-black text-center text-slate-700">Klasifikasi Tinggi Gelombang Signifikan (BMKG)</div>
+            <div class="grid grid-cols-6 gap-1 text-[8px] font-bold text-center">
+              <div class="bg-sky-500 text-white p-1 rounded">0.1 - 0.5 m<br/>Tenang</div>
+              <div class="bg-emerald-500 text-white p-1 rounded">0.5 - 1.25 m<br/>Rendah</div>
+              <div class="bg-yellow-300 text-slate-900 p-1 rounded">1.25 - 2.5 m<br/>Sedang</div>
+              <div class="bg-orange-500 text-white p-1 rounded">2.5 - 4.0 m<br/>Tinggi</div>
+              <div class="bg-red-600 text-white p-1 rounded">4.0 - 6.0 m<br/>Sangat Tinggi</div>
+              <div class="bg-purple-700 text-white p-1 rounded">&gt; 6.0 m<br/>Ekstrem</div>
+            </div>
+            <div class="text-[9px] text-center text-slate-500 font-semibold pt-1">
+              Upload file PDF resmi dari BMKG di Tab 2 untuk menampilkan lembar grafik PDF BMKG asli di kotak ini.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlides() {
+      applyAutoPeakIfEnabled();
+      const day = state.daily.find(d => d.key === state.dateKey) || state.daily[0];
+      const dUp = day.label, dShort = dUp.replace(/\s+\d{4}$/, "");
+      document.getElementById("s1-date").textContent = dUp;
+      document.getElementById("s3-short").textContent = dShort;
+      document.getElementById("s7-date").textContent = dUp;
+
+      const bg = getEffectiveBg();
+      const useBackdrop = state.bgBackdrop === true;
+      const s1Bg = document.getElementById("s1-bg-img");
+      const s8Bg = document.getElementById("s8-bg-img");
+      const s1Decor = document.getElementById("s1-default-decor");
+      const s8Decor = document.getElementById("s8-default-decor");
+      const s1Txt = document.getElementById("s1-text-box");
+      const s8Txt = document.getElementById("s8-text-box");
+
+      if (bg) {
+        s1Bg.src = bg; s1Bg.classList.remove("hidden");
+        s8Bg.src = bg; s8Bg.classList.remove("hidden");
+        s1Decor.classList.add("hidden");
+        s8Decor.classList.add("hidden");
+        s1Txt.className = `relative z-10 mt-[156px] space-y-2 max-w-4xl ${useBackdrop ? "bg-sky-900/45 backdrop-blur-[2px] rounded-2xl px-8 py-4 shadow-xl" : ""}`;
+        s8Txt.className = `relative z-10 mt-[180px] space-y-2 max-w-4xl ${useBackdrop ? "bg-sky-900/45 backdrop-blur-[2px] rounded-2xl px-10 py-5 shadow-xl" : ""}`;
+      } else {
+        s1Bg.classList.add("hidden");
+        s8Bg.classList.add("hidden");
+        s1Decor.classList.remove("hidden");
+        s8Decor.classList.remove("hidden");
+        s1Txt.className = "relative z-10 mt-[156px] space-y-2 max-w-4xl";
+        s8Txt.className = "relative z-10 mt-[180px] space-y-2 max-w-4xl";
+      }
+
+      // SLIDE 2
+      const st = shipTotals();
+      const chunks = [];
+      for (let i = 0; i < st.rows.length; i += ROWS_PER_SLIDE) chunks.push(st.rows.slice(i, i + ROWS_PER_SLIDE));
+      if (!chunks.length) chunks.push([]);
+
+      const colgroupHTML = `
+        <colgroup>
+          <col style="width:2.4%"/><col style="width:11.0%"/><col style="width:9.0%"/><col style="width:12.6%"/>
+          <col style="width:3.8%"/><col style="width:4.4%"/><col style="width:6.4%"/><col style="width:8.6%"/>
+          <col style="width:6.4%"/><col style="width:8.6%"/><col style="width:4.4%"/><col style="width:4.4%"/>
+          <col style="width:4.4%"/><col style="width:4.4%"/><col style="width:4.6%"/><col style="width:4.6%"/>
+        </colgroup>
+      `;
+
+      document.getElementById("slide-2-pages").innerHTML = chunks.map((chunk, pageIdx) => {
+        const isLast = pageIdx === chunks.length - 1;
+        const offset = pageIdx * ROWS_PER_SLIDE;
+
+        let cellStyle = "font-size: 7.4px; padding: 2.5px 3px;";
+        if (chunk.length > 0 && chunk.length <= 10) cellStyle = "font-size: 9px; padding: 6px 4px;";
+        else if (chunk.length <= 16) cellStyle = "font-size: 8.2px; padding: 4px 3px;";
+        else if (chunk.length <= 20) cellStyle = "font-size: 7.6px; padding: 3px 3px;";
+
+        const kpiCardsHTML = isLast ? `
+          <div class="grid grid-cols-5 gap-3 pt-2">
+            <div class="bg-white border border-sky-200 rounded-lg p-2 text-center shadow-sm">
+              <div class="text-[8.5px] font-extrabold text-slate-500">TOTAL KAPAL</div>
+              <div class="text-base font-black text-sky-900">${fmtInt(st.rows.length)}</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-center shadow-sm">
+              <div class="text-[8.5px] font-extrabold text-emerald-700">PNP TURUN</div>
+              <div class="text-base font-black text-emerald-800">${fmtInt(st.tur)}</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center shadow-sm">
+              <div class="text-[8.5px] font-extrabold text-amber-700">PNP NAIK</div>
+              <div class="text-base font-black text-amber-800">${fmtInt(st.naik)}</div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-2 text-center shadow-sm">
+              <div class="text-[8.5px] font-extrabold text-indigo-700">PNP LANJUTAN</div>
+              <div class="text-base font-black text-indigo-800">${fmtInt(st.lanj)}</div>
+            </div>
+            <div class="bg-sky-900 text-white rounded-lg p-2 text-center shadow-sm">
+              <div class="text-[8px] font-extrabold text-sky-200">PASSENGER LOAD FACTOR (%)</div>
+              <div class="text-sm font-black text-amber-300 mt-0.5">${fmtDec(st.avgLfT)}% / ${fmtDec(st.avgLfN)}%</div>
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <div class="slide-wrapper p-4 flex flex-col justify-between bg-gradient-to-b from-sky-50 via-white to-slate-50">
+            <div class="flex items-center justify-between bg-sky-900 text-white px-4 py-2 rounded-lg border-b-2 border-amber-400 shadow-sm mb-2">
+              <div class="text-xs font-black tracking-wide leading-normal">🚢 DATA KUNJUNGAN KAPAL PELABUHAN WAISAI &amp; PELABUHAN 300</div>
+              <div class="text-[11px] font-extrabold text-amber-300 leading-normal">KANTOR UPP KELAS II RAJA AMPAT • ${dUp} (${pageIdx + 1}/${chunks.length})</div>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between">
+              ${chunk.length ? `
+                <div class="rounded-lg border border-slate-500 shadow-sm bg-white">
+                  <table class="tbl-kapal">
+                    ${colgroupHTML}
+                    <thead>
+                      <tr>
+                        <th rowspan="2">NO</th><th rowspan="2">NAMA KAPAL</th><th rowspan="2">JENIS</th>
+                        <th rowspan="2">PERUSAHAAN</th><th rowspan="2">GT</th><th rowspan="2">KAP.<br/>PNP</th>
+                        <th colspan="2">ASAL (TIBA)</th><th colspan="2">TUJUAN (BERANGKAT)</th>
+                        <th colspan="4">PENUMPANG</th><th colspan="2">PASSENGER LOAD<br/>FACTOR (%)</th>
+                      </tr>
+                      <tr class="sub-hdr">
+                        <th>DARI</th><th>TANGGAL</th><th>KE</th><th>TANGGAL</th>
+                        <th>LANJ</th><th>TURUN</th><th>NAIK</th><th>JML</th><th>TURUN</th><th>NAIK</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${chunk.map((r, i) => `
+                        <tr class="${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+                          <td style="${cellStyle}" class="text-center font-bold">${offset + i + 1}</td>
+                          <td style="${cellStyle}" class="font-bold text-slate-900" title="${r.nama}">${r.nama}</td>
+                          <td style="${cellStyle}" title="${r.jenis||'-'}">${r.jenis || "-"}</td>
+                          <td style="${cellStyle}" title="${r.perusahaan}">${r.perusahaan}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtInt(r.g)}</td>
+                          <td style="${cellStyle}" class="text-right font-bold text-sky-800">${r.kp > 0 ? fmtInt(r.kp) : "-"}</td>
+                          <td style="${cellStyle}" class="text-center">${r.asal}</td>
+                          <td style="${cellStyle}" class="text-center">${shortDt(r.tiba)}</td>
+                          <td style="${cellStyle}" class="text-center">${r.tujuan}</td>
+                          <td style="${cellStyle}" class="text-center">${shortDt(r.berangkat)}</td>
+                          <td style="${cellStyle}" class="text-right">${r.l}</td>
+                          <td style="${cellStyle}" class="text-right font-extrabold text-emerald-700">${r.t}</td>
+                          <td style="${cellStyle}" class="text-right font-extrabold text-amber-700">${r.n}</td>
+                          <td style="${cellStyle}" class="text-right font-black">${r.j || "-"}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtDec(r.lfT)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtDec(r.lfN)}</td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                    ${isLast ? `
+                      <tfoot class="bg-sky-200 font-black text-slate-900">
+                        <tr>
+                          <td colspan="4" style="${cellStyle}" class="text-center">JUMLAH (${st.rows.length} KAPAL)</td>
+                          <td colspan="6" style="${cellStyle}"></td>
+                          <td style="${cellStyle}" class="text-right">${fmtInt(st.lanj)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtInt(st.tur)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtInt(st.naik)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtInt(st.jml)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtDec(st.avgLfT)}</td>
+                          <td style="${cellStyle}" class="text-right">${fmtDec(st.avgLfN)}</td>
+                        </tr>
+                      </tfoot>
+                    ` : ""}
+                  </table>
+                </div>
+                ${kpiCardsHTML}
+              ` : `
+                <div class="flex-1 flex flex-col items-center justify-center bg-white border-2 border-dashed border-sky-300 rounded-2xl p-8 text-center space-y-3">
+                  <div class="text-5xl">⚓</div>
+                  <div class="text-lg font-black text-sky-900">BELUM ADA DATA KUNJUNGAN KAPAL — ${dUp}</div>
+                  <div class="text-xs font-semibold text-slate-500 max-w-lg">
+                    Silakan unggah dokumen Excel <strong>LK3 Dalam Negeri / Luar Negeri</strong> untuk tanggal <strong>${dUp}</strong> pada Tab 1, lalu klik <strong>Simpan Data Tanggal Ini</strong>.
+                  </div>
+                  <div class="flex gap-3 pt-2 text-[11px] font-bold">
+                    <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800">Pelabuhan Waisai</span>
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">Pelabuhan 300</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">UPP Kelas II Raja Ampat</span>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <div class="flex justify-between items-center text-[9px] font-bold text-slate-500 pt-1.5 border-t border-slate-200 mt-1.5">
+              <span>POSKO TERPADU ANGKUTAN LAUT NATAL 2026 &amp; TAHUN BARU 2027</span>
+              <span>KANTOR UPP KELAS II RAJA AMPAT • PELABUHAN WAISAI &amp; PELABUHAN 300</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const ds = dailyStats();
+      const { mudik, balik } = computeHalfPeriodStats();
+
+      document.getElementById("s3-call").textContent = fmtInt(state.meta.totalCall);
+      document.getElementById("s3-tm").textContent = mudik.hasData ? fmtInt(mudik.t) + " JIWA" : "-";
+      document.getElementById("s3-nm").textContent = mudik.hasData ? fmtInt(mudik.n) + " JIWA" : "-";
+      document.getElementById("s3-lm").textContent = mudik.hasData ? fmtInt(mudik.l) + " JIWA" : "-";
+      document.getElementById("s3-totm").textContent = mudik.hasData ? fmtInt(mudik.t + mudik.n + mudik.l) + " JIWA" : "-";
+
+      document.getElementById("s3-tb").textContent = balik.hasData ? fmtInt(balik.t) + " JIWA" : "-";
+      document.getElementById("s3-nb").textContent = balik.hasData ? fmtInt(balik.n) + " JIWA" : "-";
+      document.getElementById("s3-lb").textContent = balik.hasData ? fmtInt(balik.l) + " JIWA" : "-";
+      document.getElementById("s3-totb").textContent = balik.hasData ? fmtInt(balik.t + balik.n + balik.l) + " JIWA" : "-";
+
+      document.getElementById("s3-t").textContent = fmtInt(ds.c26T) + " JIWA";
+      document.getElementById("s3-n").textContent = fmtInt(ds.c26N) + " JIWA";
+      document.getElementById("s3-l").textContent = fmtInt(state.meta.lanjutanCum) + " JIWA";
+      document.getElementById("s3-tot").textContent = fmtInt(ds.c26T + ds.c26N + Number(state.meta.lanjutanCum)) + " JIWA";
+
+      document.getElementById("s3-mudik").textContent = state.meta.mudikTitle;
+      document.getElementById("s3-mt").textContent = fmtInt(state.meta.mudikTurun) + " JIWA";
+      document.getElementById("s3-mn").textContent = fmtInt(state.meta.mudikNaik) + " JIWA";
+      document.getElementById("s3-balik").textContent = state.meta.balikTitle;
+      document.getElementById("s3-bt").textContent = fmtInt(state.meta.balikTurun) + " JIWA";
+      document.getElementById("s3-bn").textContent = fmtInt(state.meta.balikNaik) + " JIWA";
+
+      document.getElementById("s5-mudik").textContent = state.meta.mudikTitle;
+      document.getElementById("s5-mt").textContent = fmtInt(state.meta.mudikTurun) + " Jiwa";
+      document.getElementById("s5-mn").textContent = fmtInt(state.meta.mudikNaik) + " Jiwa";
+      document.getElementById("s5-balik").textContent = state.meta.balikTitle;
+      document.getElementById("s5-bt").textContent = fmtInt(state.meta.balikTurun) + " Jiwa";
+      document.getElementById("s5-bn").textContent = fmtInt(state.meta.balikNaik) + " Jiwa";
+
+      document.getElementById("s3-c-t").textContent = `${fmtInt(ds.s25T)} vs ${fmtInt(ds.c26T)}`;
+      document.getElementById("s3-p-t").textContent = fmtPct(ds.pctT);
+      document.getElementById("s3-c-n").textContent = `${fmtInt(ds.s25N)} vs ${fmtInt(ds.c26N)}`;
+      document.getElementById("s3-p-n").textContent = fmtPct(ds.pctN);
+      document.getElementById("s3-c-tot").textContent = `${fmtInt(ds.sTot)} vs ${fmtInt(ds.cTot)}`;
+      document.getElementById("s3-p-tot").textContent = fmtPct(ds.pctTot);
+
+      document.getElementById("s4-tbody").innerHTML = ds.rows.map((r,i)=>`
+        <tr class="${i%2===1?'bg-slate-50':'bg-white'}">
+          <td class="font-bold">${i+1}</td><td class="font-bold text-slate-800">${r.key}</td>
+          <td>${fmtInt(r.t25)}</td><td>${fmtInt(r.n25)}</td><td class="font-bold">${fmtInt(r.tot25)}</td>
+          <td class="bg-amber-50/40">${r.t26!==null?fmtInt(r.t26):"-"}</td>
+          <td class="bg-amber-50/40">${r.n26!==null?fmtInt(r.n26):"-"}</td>
+          <td class="bg-amber-50/60 font-bold">${r.tot26!==null?fmtInt(r.tot26):"-"}</td>
+          <td class="${r.gT===null?'text-slate-400':r.gT<0?'text-rose-600 font-bold':'text-emerald-700 font-bold'}">${r.gT!==null?fmtPct(r.gT):"-"}</td>
+          <td class="${r.gN===null?'text-slate-400':r.gN<0?'text-rose-600 font-bold':'text-emerald-700 font-bold'}">${r.gN!==null?fmtPct(r.gN):"-"}</td>
+          <td class="font-black ${r.gTot===null?'text-slate-400':r.gTot<0?'text-rose-600':'text-emerald-700'}">${r.gTot!==null?fmtPct(r.gTot):"-"}</td>
+        </tr>
+      `).join("");
+      document.getElementById("s4-tfoot").innerHTML = `
+        <tr><td colspan="2">JUMLAH</td><td>${fmtInt(ds.f25T)}</td><td>${fmtInt(ds.f25N)}</td><td>${fmtInt(ds.f25Tot)}</td><td>${fmtInt(ds.c26T)}</td><td>${fmtInt(ds.c26N)}</td><td>${fmtInt(ds.cTot)}</td><td colspan="3"></td></tr>
+      `;
+
+      if (typeof Chart !== "undefined") {
+        if (chart5) chart5.destroy();
+        chart5 = new Chart(document.getElementById("s5-chart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: ds.rows.map(r=>r.key),
+            datasets: [
+              { label:"PENUMPANG TURUN 25/26", data: ds.rows.map(r=>r.t25), backgroundColor:"#3b82f6" },
+              { label:"PENUMPANG NAIK 25/26",  data: ds.rows.map(r=>r.n25), backgroundColor:"#f97316" },
+              { label:"PENUMPANG TURUN 26/27", data: ds.rows.map(r=>r.t26||0), backgroundColor:"#9ca3af" },
+              { label:"PENUMPANG NAIK 26/27",  data: ds.rows.map(r=>r.n26||0), backgroundColor:"#facc15" }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            plugins: { legend: { labels: { color: "#fff", font: { size: 10, weight: "bold" } } } },
+            scales: { x: { ticks: { color: "#cbd5e1", font: { size: 9 } }, grid: { color: "rgba(255,255,255,0.06)" } }, y: { ticks: { color: "#cbd5e1", font: { size: 9 } }, grid: { color: "rgba(255,255,255,0.10)" } } }
+          }
+        });
+      }
+
+      // SLIDE 6: SELALU 1 SLIDE SAJA! (Kiri = Grafik & Tabel Pasang Surut, Kanan = Semua Halaman PDF BMKG / Default)
+      if (chart6Inst) { chart6Inst.destroy(); chart6Inst = null; }
+      const bmkgContainer = document.getElementById("slide-6-pages");
+      const pdfPages = state.bmkg.pdfPages || [];
+      let rightHTML = "";
+
+      if (pdfPages.length > 0) {
+        const gridCls = pdfPages.length === 1 ? "grid-rows-1" : "grid-rows-2";
+        rightHTML = `
+          <div class="col-span-7 border rounded-xl p-2 bg-white flex flex-col justify-between shadow-sm min-h-0">
+            <div class="text-center text-[10px] font-black text-sky-900 bg-sky-50 py-1 rounded border-b mb-1">
+              DATA PRAKIRAAN CUACA MARITIM BMKG (${pdfPages.length} HALAMAN)
+            </div>
+            <div class="flex-1 min-h-0 grid ${gridCls} gap-1.5">
+              ${pdfPages.map((pg, idx) => `
+                <div class="min-h-0 flex items-center justify-center border rounded bg-slate-50/40 overflow-hidden p-0.5">
+                  <img src="${pg.dataUrl}" class="w-full h-full object-contain" alt="BMKG ${idx + 1}" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        rightHTML = buildSlide6DefaultRightHTML();
+      }
+
+      bmkgContainer.innerHTML = `
+        <div class="slide-wrapper p-3 bg-gradient-to-br from-sky-50 to-white flex flex-col justify-between">
+          <div class="bg-sky-900 text-white px-4 py-1.5 rounded-lg flex justify-between items-center text-xs font-black border-b-2 border-amber-400">
+            <span>🌦️ BMKG • PRAKIRAAN PASANG SURUT &amp; CUACA MARITIM RAJA AMPAT</span>
+            <span class="text-amber-300">${dUp}</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2.5 flex-1 my-1.5 min-h-0">
+            ${buildSlide6LeftHTML()}
+            ${rightHTML}
+          </div>
+          <div class="text-[8.5px] font-bold text-slate-500 flex justify-between border-t pt-1">
+            <span>SUMBER: STASIUN METEOROLOGI KELAS I DOMINE EDUARD OSOK SORONG &amp; PUSHIDROS TNI-AL</span>
+            <span>KANTOR UPP KELAS II RAJA AMPAT</span>
+          </div>
+        </div>
+      `;
+
+      if (typeof Chart !== "undefined") {
+        const lbls = state.bmkg.tideLabels || ["29 Des", "30 Des", "31 Des"];
+        const canvas = document.getElementById("s6-chart-single");
+        if (canvas) {
+          chart6Inst = new Chart(canvas.getContext("2d"), {
+            type: "line",
+            data: {
+              labels: Array.from({ length: 24 }, (_, h) => h + 1),
+              datasets: [
+                { label: lbls[0], data: state.bmkg.tide1, borderColor: "#2563eb", borderWidth: 1.8, pointRadius: 1.2, tension: 0.35 },
+                { label: lbls[1], data: state.bmkg.tide2, borderColor: "#dc2626", borderWidth: 1.8, pointRadius: 1.2, tension: 0.35 },
+                { label: lbls[2], data: state.bmkg.tide3, borderColor: "#16a34a", borderWidth: 1.8, pointRadius: 1.2, tension: 0.35 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, animation: false,
+              plugins: { legend: { position: "top", labels: { font: { size: 8 }, boxWidth: 10, padding: 4 } } },
+              scales: { x: { ticks: { font: { size: 7 } } }, y: { ticks: { font: { size: 7 } }, min: 0, max: 2.0 } }
+            }
+          });
+        }
+      }
+
+      // SLIDE 7: 3 FOTO DOKUMENTASI
+      document.getElementById("s7-grid").innerHTML = state.photos.slice(0, 3).map((p, idx) => `
+        <div class="bg-slate-900/80 rounded-xl overflow-hidden border-2 border-sky-200/80 flex flex-col justify-between shadow-lg relative">
+          ${p.dataUrl
+            ? `<img src="${p.dataUrl}" class="w-full h-full object-cover"/>
+               <div class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-xs font-bold px-3 py-1.5 leading-normal">${p.title}</div>`
+            : `<div class="flex-1 flex flex-col items-center justify-center p-6 text-center text-sky-100/80">
+                 <div class="w-16 h-16 rounded-full bg-sky-800/70 border border-sky-400/50 flex items-center justify-center text-3xl mb-3">${["🚢","⚓","📸"][idx]}</div>
+                 <div class="text-sm font-extrabold text-white">${p.title}</div>
+                 <div class="text-xs text-sky-300 mt-1">Foto belum diunggah (Tab 2)</div>
+               </div>`
+          }
+        </div>
+      `).join("");
+
+      fitSlidesToViewport();
+    }
+
+    async function exportPDF() {
+      if (typeof window.jspdf === "undefined" || typeof html2canvas === "undefined") return toast("⚠️ Library PDF gagal dimuat.");
+      const prev = document.getElementById("tab-preview");
+      const box = document.getElementById("slides-box");
+      const prevZoom = box.style.zoom;
+      const wasHid = prev.classList.contains("hidden");
+      if (wasHid) { prev.classList.remove("hidden"); renderSlides(); await new Promise(r => setTimeout(r, 450)); }
+      box.style.zoom = 1;
+
+      const slideEls = Array.from(document.querySelectorAll("#slides-box .slide-wrapper"));
+      toast(`⏳ Membuat PDF (${slideEls.length} halaman)...`);
+      const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: [297, 167] });
+      for (let i = 0; i < slideEls.length; i++) {
+        const cv = await html2canvas(slideEls[i], { scale: 2, useCORS: true, logging: false, backgroundColor: "#fff" });
+        if (i > 0) pdf.addPage([297, 167], "landscape");
+        pdf.addImage(cv.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 297, 167);
+      }
+      const fname = getReportFileName("pdf");
+      pdf.save(fname);
+      box.style.zoom = prevZoom || 1;
+      if (wasHid) prev.classList.add("hidden");
+      toast(`✅ PDF selesai diunduh: ${fname}`);
+    }
+
+    async function exportPPT() {
+      if (typeof PptxGenJS === "undefined") return toast("⚠️ Library PPT gagal dimuat.");
+      applyAutoPeakIfEnabled();
+      toast("⏳ Membuat PPT (.pptx)...");
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_16x9";
+      const day = state.daily.find(d => d.key === state.dateKey) || state.daily[0];
+      const st = shipTotals(), ds = dailyStats();
+      const { mudik, balik } = computeHalfPeriodStats();
+      const bg = getEffectiveBg();
+
+      // ---- SLIDE 1 ----
+      const s1 = pptx.addSlide();
+      if (bg) s1.background = { data: bg };
+      else s1.background = { color: "BAE6FD" };
+      if (bg && state.bgBackdrop === true) {
+        s1.addShape(pptx.ShapeType.roundRect, { x: 0.7, y: 1.38, w: 8.6, h: 2.15, fill: { color: "0C4A6E", transparency: 48 }, line: { color: "FFFFFF", width: 1 } });
+      }
+      s1.addText([
+        { text: "LAPORAN HARIAN POSKO\n", options: { fontSize: 27, bold: true, color: "FFFFFF" } },
+        { text: "PENYELENGGARAAN ANGKUTAN LAUT NATAL 2026 DAN TAHUN BARU 2027\n", options: { fontSize: 13.5, bold: true, color: "FCD34D" } },
+        { text: "KANTOR UPP KELAS II RAJA AMPAT\n", options: { fontSize: 18, bold: true, color: "FFFFFF" } },
+        { text: "PELABUHAN WAISAI & PELABUHAN 300\n", options: { fontSize: 12.5, bold: true, color: "0C4A6E" } },
+        { text: day.label, options: { fontSize: 16, bold: true, color: "FFFFFF" } }
+      ], {
+        x: 0.6, y: 1.42, w: 8.8, h: 2.05, align: "center", valign: "middle",
+        shadow: { type: "outer", blur: 4, offset: 2, angle: 45, color: "000000", opacity: 0.45 }
+      });
+
+      // ---- SLIDE 2 (Tabel + 5 Kartu KPI di bawah agar serasi dengan Pratinjau Slide) ----
+      const chunks = [];
+      for (let i = 0; i < st.rows.length; i += ROWS_PER_SLIDE) chunks.push(st.rows.slice(i, i + ROWS_PER_SLIDE));
+      if (!chunks.length) chunks.push([]);
+
+      const h2 = ["NO","NAMA KAPAL","JENIS","PERUSAHAAN","GT","KAP. PNP","DARI","TGL TIBA","KE","TGL BRGKT","PNP LANJ","PNP TURUN","PNP NAIK","JML","PASSENGER LOAD FACTOR TURUN (%)","PASSENGER LOAD FACTOR NAIK (%)"].map(t=>({text:t,options:{bold:true,fill:{color:"0284C7"},color:"FFFFFF",align:"center"}}));
+      chunks.forEach((chunk, pIdx) => {
+        const s2 = pptx.addSlide();
+        s2.background = { color: "F8FAFC" };
+        s2.addText(`DATA KUNJUNGAN KAPAL PELABUHAN WAISAI & PELABUHAN 300 (${pIdx+1}/${chunks.length}) — ${day.label}`, {
+          x:0.15, y:0.1, w:9.7, h:0.32, align:"center", fontSize:10.5, bold:true, fill:{color:"0C4A6E"}, color:"FFFFFF"
+        });
+        const offset = pIdx * ROWS_PER_SLIDE;
+        const r2 = chunk.length ? chunk.map((r,i)=>[
+          {text:String(offset+i+1), options:{align:"center"}},
+          {text:r.nama, options:{bold:true}},
+          {text:r.jenis||"-"},
+          {text:r.perusahaan},
+          {text:fmtInt(r.g), options:{align:"right"}},
+          {text:r.kp>0?fmtInt(r.kp):"-", options:{align:"right",bold:true,color:"0369A1"}},
+          {text:r.asal, options:{align:"center"}},
+          {text:shortDt(r.tiba), options:{align:"center"}},
+          {text:r.tujuan, options:{align:"center"}},
+          {text:shortDt(r.berangkat), options:{align:"center"}},
+          {text:String(r.l), options:{align:"right"}},
+          {text:String(r.t), options:{align:"right",bold:true,color:"15803D"}},
+          {text:String(r.n), options:{align:"right",bold:true,color:"B45309"}},
+          {text:r.j?String(r.j):"-", options:{align:"right",bold:true}},
+          {text:fmtDec(r.lfT), options:{align:"right"}},
+          {text:fmtDec(r.lfN), options:{align:"right"}}
+        ]) : [[{text:`Belum ada data kapal penumpang 2026/2027 pada ${day.label}`,options:{colspan:16,align:"center"}}]];
+
+        const rowsToAdd = [h2, ...r2];
+        const isLast = pIdx === chunks.length - 1;
+        if (isLast && chunk.length) {
+          rowsToAdd.push([
+            {text:`JUMLAH (${st.rows.length} KAPAL)`, options:{colspan:4, bold:true, align:"center", fill:{color:"BAE6FD"}}},
+            {text:"", options:{colspan:6, fill:{color:"BAE6FD"}}},
+            {text:fmtInt(st.lanj), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}},
+            {text:fmtInt(st.tur), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}},
+            {text:fmtInt(st.naik), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}},
+            {text:fmtInt(st.jml), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}},
+            {text:fmtDec(st.avgLfT), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}},
+            {text:fmtDec(st.avgLfN), options:{bold:true, align:"right", fill:{color:"BAE6FD"}}}
+          ]);
+        }
+        const fSz = chunk.length <= 12 ? 6.6 : 5.2;
+        s2.addTable(rowsToAdd, {
+          x:0.12, y:0.48, w:9.76, fontSize:fSz, margin:[1,1.5,1,1.5], border:{pt:0.5,color:"64748B"}, fill:{color:"FFFFFF"},
+          colW: [0.24, 1.03, 0.76, 1.19, 0.36, 0.42, 0.66, 0.84, 0.66, 0.84, 0.42, 0.44, 0.44, 0.42, 0.52, 0.52]
+        });
+
+        // 5 Kartu Ringkasan di bawah (sama dengan Pratinjau Slide 2)
+        if (isLast && chunk.length) {
+          const cards = [
+            { title:"TOTAL KAPAL", val:fmtInt(st.rows.length), bgC:"FFFFFF", txtC:"0C4A6E" },
+            { title:"PNP TURUN", val:fmtInt(st.tur), bgC:"ECFDF5", txtC:"15803D" },
+            { title:"PNP NAIK", val:fmtInt(st.naik), bgC:"FFFBEB", txtC:"B45309" },
+            { title:"PNP LANJUTAN", val:fmtInt(st.lanj), bgC:"EEF2FF", txtC:"4338CA" },
+            { title:"PASSENGER LOAD FACTOR (%)", val:`${fmtDec(st.avgLfT)}% / ${fmtDec(st.avgLfN)}%`, bgC:"0C4A6E", txtC:"FCD34D", titleC:"BAE6FD" }
+          ];
+          cards.forEach((c, ci) => {
+            const cx = 0.12 + ci * 1.97;
+            s2.addText([
+              { text: c.title + "\n", options: { fontSize: 6.5, bold: true, color: c.titleC || "64748B" } },
+              { text: c.val, options: { fontSize: ci===4 ? 10 : 13, bold: true, color: c.txtC } }
+            ], {
+              x: cx, y: 4.82, w: 1.88, h: 0.68, align: "center", valign: "middle",
+              fill: { color: c.bgC }, line: { color: "CBD5E1", width: 0.75 }
+            });
+          });
+        }
+      });
+
+      // ---- SLIDE 3 (Layout kartu identik dengan Pratinjau Slide 3) ----
+      const s3 = pptx.addSlide(); s3.background = { color:"F0F9FF" };
+      s3.addText(`KUNJUNGAN KAPAL PELABUHAN WAISAI & PELABUHAN 300 PER ${day.label.replace(/\s+\d{4}$/,"")} : ${fmtInt(state.meta.totalCall)} CALL`, {
+        x:0, y:0, w:10, h:0.42, fontSize:12, bold:true, color:"FFFFFF", fill:{color:"0C4A6E"}, margin:[0,14,0,14]
+      });
+      s3.addTable([
+        ["JUMLAH PENUMPANG","ARUS MUDIK (18-27 DES)","ARUS BALIK (28 DES-6 JAN)","TOTAL"].map(t=>({text:t,options:{bold:true,fill:{color:"F97316"},color:"0F172A",align:"center"}})),
+        ["PENUMPANG TURUN", {text:mudik.hasData?fmtInt(mudik.t)+" JIWA":"-",options:{align:"center"}}, {text:balik.hasData?fmtInt(balik.t)+" JIWA":"-",options:{align:"center"}}, {text:fmtInt(ds.c26T)+" JIWA",options:{align:"center",bold:true,color:"15803D"}}],
+        ["PENUMPANG NAIK", {text:mudik.hasData?fmtInt(mudik.n)+" JIWA":"-",options:{align:"center"}}, {text:balik.hasData?fmtInt(balik.n)+" JIWA":"-",options:{align:"center"}}, {text:fmtInt(ds.c26N)+" JIWA",options:{align:"center",bold:true,color:"B45309"}}],
+        ["PENUMPANG LANJUTAN", {text:mudik.hasData?fmtInt(mudik.l)+" JIWA":"-",options:{align:"center"}}, {text:balik.hasData?fmtInt(balik.l)+" JIWA":"-",options:{align:"center"}}, {text:fmtInt(state.meta.lanjutanCum)+" JIWA",options:{align:"center",bold:true,color:"0369A1"}}],
+        [{text:"TOTAL PENUMPANG",options:{bold:true,fill:{color:"E0F2FE"}}}, {text:mudik.hasData?fmtInt(mudik.t+mudik.n+mudik.l)+" JIWA":"-",options:{align:"center",bold:true,fill:{color:"E0F2FE"}}}, {text:balik.hasData?fmtInt(balik.t+balik.n+balik.l)+" JIWA":"-",options:{align:"center",bold:true,fill:{color:"E0F2FE"}}}, {text:fmtInt(ds.c26T+ds.c26N+Number(state.meta.lanjutanCum))+" JIWA",options:{align:"center",bold:true,fill:{color:"E0F2FE"}}}]
+      ], { x:0.3, y:0.55, w:9.4, fontSize:9.5, border:{pt:0.5,color:"CBD5E1"}, fill:{color:"FFFFFF"} });
+
+      s3.addText([
+        { text: "PUNCAK ARUS MUDIK (Naik Terbanyak 18-27 Des)\n", options: { fontSize: 8.5, bold: true, color: "B45309" } },
+        { text: state.meta.mudikTitle + "\n", options: { fontSize: 10.5, bold: true, color: "0F172A" } },
+        { text: `Turun: ${fmtInt(state.meta.mudikTurun)} JIWA   |   Naik: ${fmtInt(state.meta.mudikNaik)} JIWA`, options: { fontSize: 9.5, bold: true, color: "475569" } }
+      ], { x:0.3, y:2.38, w:4.58, h:0.95, fill:{color:"FFFFFF"}, line:{color:"F59E0B",width:1.5}, margin:8 });
+
+      s3.addText([
+        { text: "PUNCAK ARUS BALIK (Turun Terbanyak 28 Des-6 Jan)\n", options: { fontSize: 8.5, bold: true, color: "047857" } },
+        { text: state.meta.balikTitle + "\n", options: { fontSize: 10.5, bold: true, color: "0F172A" } },
+        { text: `Turun: ${fmtInt(state.meta.balikTurun)} JIWA   |   Naik: ${fmtInt(state.meta.balikNaik)} JIWA`, options: { fontSize: 9.5, bold: true, color: "475569" } }
+      ], { x:5.12, y:2.38, w:4.58, h:0.95, fill:{color:"FFFFFF"}, line:{color:"10B981",width:1.5}, margin:8 });
+
+      s3.addText("PERBANDINGAN NATARU 2025/2026 DENGAN NATARU 2026/2027 PADA PERIODE YANG SAMA", {
+        x:0.3, y:3.5, w:9.4, h:0.32, fontSize:9.5, bold:true, fill:{color:"075985"}, color:"FFFFFF", margin:[0,10,0,10]
+      });
+      [
+        { t:"PENUMPANG TURUN (25/26 vs 26/27)", v:`${fmtInt(ds.s25T)} vs ${fmtInt(ds.c26T)}`, p:fmtPct(ds.pctT), bgC:"FFFFFF", pC:"16A34A" },
+        { t:"PENUMPANG NAIK (25/26 vs 26/27)", v:`${fmtInt(ds.s25N)} vs ${fmtInt(ds.c26N)}`, p:fmtPct(ds.pctN), bgC:"FFFFFF", pC:"16A34A" },
+        { t:"TOTAL PENUMPANG (25/26 vs 26/27)", v:`${fmtInt(ds.sTot)} vs ${fmtInt(ds.cTot)}`, p:fmtPct(ds.pctTot), bgC:"ECFCCB", pC:"166534" }
+      ].forEach((c, ci) => {
+        s3.addText([
+          { text: c.t + "\n", options: { fontSize: 8.5, bold: true, color: "64748B" } },
+          { text: c.v + "\n", options: { fontSize: 12, bold: true, color: "0F172A" } },
+          { text: c.p, options: { fontSize: 15, bold: true, color: c.pC } }
+        ], { x: 0.3 + ci * 3.2, y: 3.9, w: 3.0, h: 1.35, align: "center", valign: "middle", fill: { color: c.bgC }, line: { color: "CBD5E1", width: 1 } });
+      });
+
+      // ---- SLIDE 4 ----
+      const s4 = pptx.addSlide(); s4.background = { color: "F0F9FF" };
+      s4.addText("PERBANDINGAN HARIAN PENUMPANG ANGKUTAN LAUT NATARU 2025/2026 & 2026/2027\nPELABUHAN WAISAI & PELABUHAN 300 • KANTOR UPP KELAS II RAJA AMPAT", {
+        x:0.3, y:0.12, w:9.4, h:0.42, align:"center", fontSize:11, bold:true, color:"0F172A"
+      });
+      const h4 = ["NO","TANGGAL","PNP TURUN 25/26","PNP NAIK 25/26","TOTAL 25/26","PNP TURUN 26/27","PNP NAIK 26/27","TOTAL 26/27","GRW TRN %","GRW NAIK %","GRW TOT %"].map(t=>({text:t,options:{bold:true,fill:{color:"0284C7"},color:"FFFFFF",align:"center"}}));
+      const r4 = ds.rows.map((r,i)=>[
+        {text:String(i+1),options:{align:"center"}},
+        {text:r.key,options:{align:"center",bold:true}},
+        {text:fmtInt(r.t25),options:{align:"right"}},
+        {text:fmtInt(r.n25),options:{align:"right"}},
+        {text:fmtInt(r.tot25),options:{align:"right",bold:true}},
+        {text:r.t26!==null?fmtInt(r.t26):"-",options:{align:"right",fill:{color:"FFFBEB"}}},
+        {text:r.n26!==null?fmtInt(r.n26):"-",options:{align:"right",fill:{color:"FFFBEB"}}},
+        {text:r.tot26!==null?fmtInt(r.tot26):"-",options:{align:"right",bold:true,fill:{color:"FEF3C7"}}},
+        {text:r.gT!==null?fmtPct(r.gT):"-",options:{align:"right"}},
+        {text:r.gN!==null?fmtPct(r.gN):"-",options:{align:"right"}},
+        {text:r.gTot!==null?fmtPct(r.gTot):"-",options:{align:"right",bold:true}}
+      ]);
+      const f4 = [
+        {text:"JUMLAH",options:{colspan:2,bold:true,align:"center",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.f25T),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.f25N),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.f25Tot),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.c26T),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.c26N),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:fmtInt(ds.cTot),options:{bold:true,align:"right",fill:{color:"0284C7"},color:"FFFFFF"}},
+        {text:"",options:{colspan:3,fill:{color:"0284C7"}}}
+      ];
+      s4.addTable([h4,...r4,f4], { x:0.3, y:0.6, w:9.4, fontSize:7.2, margin:[1,2,1,2], border:{pt:0.5,color:"CBD5E1"}, fill:{color:"FFFFFF"} });
+
+      // ---- SLIDE 5 ----
+      const s5 = pptx.addSlide(); s5.background = { color:"0F172A" };
+      s5.addText("GRAFIK PERBANDINGAN PENUMPANG NATARU 2025/2026 DENGAN 2026/2027 — WAISAI & PELABUHAN 300", {
+        x:0.3, y:0.12, w:9.4, h:0.3, fontSize:10.5, bold:true, color:"FCD34D", align:"center"
+      });
+      s5.addChart(pptx.ChartType.bar, [
+        { name:"PENUMPANG TURUN 25/26", labels:ds.rows.map(r=>r.key), values:ds.rows.map(r=>r.t25) },
+        { name:"PENUMPANG NAIK 25/26", labels:ds.rows.map(r=>r.key), values:ds.rows.map(r=>r.n25) },
+        { name:"PENUMPANG TURUN 26/27", labels:ds.rows.map(r=>r.key), values:ds.rows.map(r=>r.t26||0) },
+        { name:"PENUMPANG NAIK 26/27", labels:ds.rows.map(r=>r.key), values:ds.rows.map(r=>r.n26||0) }
+      ], { x:0.3, y:0.45, w:9.4, h:4.0, barDir:"col", showLegend:true, legendPos:"t", legendColor:"FFFFFF", catAxisLabelColor:"CBD5E1", valAxisLabelColor:"CBD5E1" });
+      s5.addText(
+        `PUNCAK ARUS MUDIK (18-27 Des): ${state.meta.mudikTitle} (Turun: ${fmtInt(state.meta.mudikTurun)} | Naik: ${fmtInt(state.meta.mudikNaik)})`,
+        { x:0.3, y:4.6, w:4.6, h:0.85, fontSize:9.5, bold:true, fill:{color:"FFFFFF"}, color:"0F172A", margin:6 }
+      );
+      s5.addText(
+        `PUNCAK ARUS BALIK (28 Des-6 Jan): ${state.meta.balikTitle} (Turun: ${fmtInt(state.meta.balikTurun)} | Naik: ${fmtInt(state.meta.balikNaik)})`,
+        { x:5.1, y:4.6, w:4.6, h:0.85, fontSize:9.5, bold:true, fill:{color:"FFFFFF"}, color:"0F172A", margin:6 }
+      );
+
+      // ---- SLIDE 6 (SELALU 1 SLIDE SAJA!) ----
+      const pdfPages = state.bmkg.pdfPages || [];
+      const lbls = state.bmkg.tideLabels || ["29 Des", "30 Des", "31 Des"];
+      const hrs = Array.from({ length: 24 }, (_, h) => String(h + 1));
+      const tideTableRows = [
+        ["JAM", lbls[0], lbls[1], lbls[2], "JAM", lbls[0], lbls[1], lbls[2]].map(t => ({ text: t, options: { bold: true, fill: { color: "0284C7" }, color: "FFFFFF", align:"center" } })),
+        ...Array.from({ length: 12 }, (_, i) => [
+          {text:String(i+1).padStart(2,"0"), options:{align:"center",bold:true,fill:{color:"F0F9FF"}}},
+          {text:state.bmkg.tide1[i].toFixed(1), options:{align:"center"}},
+          {text:state.bmkg.tide2[i].toFixed(1), options:{align:"center"}},
+          {text:state.bmkg.tide3[i].toFixed(1), options:{align:"center"}},
+          {text:String(i+13).padStart(2,"0"), options:{align:"center",bold:true,fill:{color:"F0F9FF"}}},
+          {text:state.bmkg.tide1[i+12].toFixed(1), options:{align:"center"}},
+          {text:state.bmkg.tide2[i+12].toFixed(1), options:{align:"center"}},
+          {text:state.bmkg.tide3[i+12].toFixed(1), options:{align:"center"}}
+        ])
+      ];
+
+      const s6 = pptx.addSlide();
+      s6.background = { color: "F0F9FF" };
+      s6.addText(`BMKG • PRAKIRAAN PASANG SURUT & CUACA MARITIM RAJA AMPAT — ${day.label}`, {
+        x:0.15, y:0.08, w:9.7, h:0.3, fontSize:10, bold:true, color:"FFFFFF", fill:{color:"0C4A6E"}, align:"center"
+      });
+      // Kiri: Grafik + Tabel Pasang Surut + Sinoptik/Peringatan
+      s6.addChart(pptx.ChartType.line, [
+        { name: lbls[0], labels: hrs, values: state.bmkg.tide1 },
+        { name: lbls[1], labels: hrs, values: state.bmkg.tide2 },
+        { name: lbls[2], labels: hrs, values: state.bmkg.tide3 }
+      ], { x:0.15, y:0.44, w:4.05, h:1.8, chartColors:["2563EB","DC2626","16A34A"], showLegend:true, legendPos:"t", legendFontSize:7 });
+      s6.addTable(tideTableRows, { x:0.15, y:2.28, w:4.05, fontSize:5.8, margin:[0.5,1,0.5,1], border:{pt:0.5,color:"94A3B8"}, fill:{color:"FFFFFF"} });
+      s6.addText(`SINOPTIK: ${state.bmkg.sinoptik}\nPERINGATAN: ${state.bmkg.warning}`, {
+        x:0.15, y:4.65, w:4.05, h:0.85, fontSize:7, bold:true, fill:{color:"FEF2F2"}, color:"991B1B", margin:4
+      });
+
+      // Kanan: Semua Halaman PDF BMKG digabung di 1 Slide 6
+      if (pdfPages.length === 1) {
+        s6.addImage({ data: pdfPages[0].dataUrl, x:4.35, y:0.44, w:5.5, h:5.06, sizing: { type: "contain", w: 5.5, h: 5.06 } });
+      } else if (pdfPages.length >= 2) {
+        s6.addImage({ data: pdfPages[0].dataUrl, x:4.35, y:0.44, w:5.5, h:2.48, sizing: { type: "contain", w: 5.5, h: 2.48 } });
+        s6.addImage({ data: pdfPages[1].dataUrl, x:4.35, y:3.02, w:5.5, h:2.48, sizing: { type: "contain", w: 5.5, h: 2.48 } });
+      } else {
+        s6.addTable([
+          ["TGL / JAM (WIT)","CUACA","ANGIN","WIND GUST","GELOMBANG SIGNIFIKAN","ARUS"].map(t=>({text:t,options:{bold:true,fill:{color:"0284C7"},color:"FFFFFF",align:"center"}})),
+          ["29 Des (09-15)","Berawan/Hujan Ringan","N/NW 5-7 kt","15-18 kt",{text:"1.30-1.70 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"SE/S 1.12-1.31"],
+          ["29 Des (16-23)","Hujan Ringan/Berawan","NW/N 5-7 kt","11-15 kt",{text:"1.70-1.80 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"S 1.07-1.23"],
+          ["30 Des (00-08)","Hujan Ringan/Petir","N/NW 6-7 kt","12-15 kt",{text:"1.70-1.80 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"S/SE 1.03-1.25"],
+          ["30 Des (09-21)","Hujan Petir/Ringan","NW/N 6-9 kt","13-18 kt",{text:"1.70-1.80 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"SE/S 1.08-1.26"],
+          ["31 Des (00-21)","Hujan Ringan/Berawan","N/NW 8-9 kt","15-20 kt",{text:"1.80-2.10 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"SE/S 1.02-1.14"],
+          ["01 Jan (00-09)","Hujan Ringan/Cerah","N 6-9 kt","16-19 kt",{text:"1.50-1.80 m (Sedang)",options:{fill:{color:"FDE047"},bold:true}},"SE 0.96-1.04"]
+        ], { x:4.35, y:0.48, w:5.5, fontSize:7.5, border:{pt:0.5,color:"CBD5E1"}, fill:{color:"FFFFFF"} });
+      }
+
+      // ---- SLIDE 7 (3 FOTO DOKUMENTASI) ----
+      const s7 = pptx.addSlide(); s7.background = { color:"1E293B" };
+      s7.addText(`DOKUMENTASI KEGIATAN POSKO NATARU KANTOR UPP KELAS II RAJA AMPAT\nPELABUHAN WAISAI & PELABUHAN 300 — ${day.label}`, {
+        x:0.8, y:0.25, w:8.4, h:0.65, align:"center", fontSize:12, bold:true, fill:{color:"E0F2FE"}, color:"0F172A"
+      });
+      const pos3 = [0.35, 3.50, 6.65];
+      state.photos.slice(0, 3).forEach((p, i) => {
+        const x = pos3[i];
+        if (p.dataUrl) {
+          s7.addImage({ data: p.dataUrl, x, y: 1.15, w: 3.0, h: 3.85 });
+          s7.addText(p.title, { x, y: 4.65, w: 3.0, h: 0.35, fontSize: 8.5, bold: true, color: "FFFFFF", fill: { color: "0F172A", transparency: 25 }, align: "center" });
+        } else {
+          s7.addText(p.title, { x, y: 1.15, w: 3.0, h: 3.85, align: "center", valign: "middle", fontSize: 11, bold: true, color: "FFFFFF", fill: { color: "0F172A" }, line: { color: "38BDF8", width: 1.5 } });
+        }
+      });
+
+      // ---- SLIDE 8 ----
+      const s8 = pptx.addSlide();
+      if (bg) s8.background = { data: bg };
+      else s8.background = { color: "BAE6FD" };
+      if (bg && state.bgBackdrop === true) {
+        s8.addShape(pptx.ShapeType.roundRect, { x: 1.0, y: 1.48, w: 8.0, h: 2.0, fill: { color: "0C4A6E", transparency: 48 }, line: { color: "FFFFFF", width: 1 } });
+      }
+      s8.addText([
+        { text: "KANTOR UPP KELAS II RAJA AMPAT\n", options: { fontSize: 23, bold: true, color: "FFFFFF" } },
+        { text: "PELABUHAN WAISAI & PELABUHAN 300\n\n", options: { fontSize: 15, bold: true, color: "FCD34D" } },
+        { text: "TERIMA KASIH", options: { fontSize: 32, bold: true, color: "FFFFFF" } }
+      ], {
+        x: 0.8, y: 1.50, w: 8.4, h: 1.95, align: "center", valign: "middle",
+        shadow: { type: "outer", blur: 4, offset: 2, angle: 45, color: "000000", opacity: 0.45 }
+      });
+
+      const fname = getReportFileName("pptx");
+      await pptx.writeFile({ fileName: fname });
+      toast(`✅ File PPT selesai diunduh: ${fname}`);
+    }
+
+    function initDateSelect() {
+      const sel = document.getElementById("select-date");
+      sel.innerHTML = DATES.map(d => `<option value="${d.key}" ${d.key===state.dateKey?"selected":""}>${d.label}</option>`).join("");
+      sel.onchange = () => selectDatePill(sel.value);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initDateSelect();
+      renderDashboard();
+      loadRepoBgIfPresent();
+    });
+  </script>
+</body>
+</html>
+```
